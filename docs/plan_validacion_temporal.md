@@ -1,8 +1,8 @@
-# Plan del notebook 10: validación temporal
+# Plan de validación temporal
 
-Diseño fijado el 7 de noviembre de 2026. Implementado el 8 de noviembre en el notebook 10 y `src/tfm/validation.py`. No se han entrenado modelos. Se conserva el plan original y se documenta abajo su implementación; las verificaciones usan copias temporales de los datos preparados.
+Diseño fijado el 7 de noviembre de 2026. Implementado el 8 de noviembre en el notebook 10 original y `src/tfm/validation.py`. El cuaderno 05 recoge ambos calendarios CPCV en secciones separadas. Se conserva el plan original y se documenta abajo su implementación; las verificaciones usan copias temporales de los datos preparados.
 
-Las secciones 1–10 documentan el recorrido inicial. La [sección 11](#11-calendario-con-120-meses-de-calentamiento) recoge el calendario que ejecuta ahora el notebook 10.
+Las secciones 1–10 documentan el recorrido inicial. La [sección 11](#11-calendario-con-120-meses-de-calentamiento) recoge el calendario de 120 meses de la sección 1 del cuaderno 05.
 
 ## 1. Objetivo y alcance
 
@@ -51,7 +51,7 @@ Estas separaciones se calculan en meses calendario. Un mes sin señal, una ausen
 
 ## 4. Ejemplos utilizables y preparación de características
 
-Se leerán las tablas del notebook 03. El recorrido de preparación será **01 → 03 → 10**. El 04 no es un requisito: sus contrastes, valores p y listas de asociaciones no alimentarán la validación.
+Se leerán las tablas del notebook 03. El recorrido de preparación será **01 → 03 → 05**. El 04 no es un requisito: sus contrastes, valores p y listas de asociaciones no alimentarán la validación.
 
 Se reconstruirá la preparación causal ya definida mediante `transform_features`, a partir de las características del 03, sin leer las tablas `screening_*`: 36 observaciones anteriores, límites 1/99 y z-score con historia pasada. Las diez transformaciones son definiciones fijas de los predictores, sin utilizar etiquetas para ajustar sus fórmulas o parámetros. La historia de covariables observadas se actualiza cronológicamente, independientemente del papel de cada fecha en CPCV; no se ajusta un escalador usando todo el desarrollo.
 
@@ -84,7 +84,7 @@ Esta comprobación usa los resultados binarios solo para describir cobertura de 
 ## 6. Incremento de implementación
 
 1. **Módulo `src/tfm/validation.py`.** Construir el calendario de bloques y las quince particiones, con purga/embargo y controles de etiquetas. Separar la pertenencia temporal de la disponibilidad de un ejemplo por regla. Reutilizar la preparación causal existente.
-2. **Notebook `10_validacion_temporal.ipynb`.** Explicar la diferencia entre descubrimiento y evaluación cronológica; mostrar los seis bloques, las quince combinaciones y un gráfico con colores para entrenamiento, validación, purga y embargo. Permitir inspeccionar una partición por su número y mostrar los recuentos de ambas reglas.
+2. **Calendario inicial del notebook 05.** Explicar la diferencia entre descubrimiento y evaluación cronológica; mostrar los seis bloques, las quince combinaciones y un gráfico con colores para entrenamiento, validación, purga y embargo. Permitir inspeccionar una partición por su número y mostrar los recuentos de ambas reglas.
 3. **Salidas sencillas.** Guardar `validation_splits.parquet` con 15 × 756 = 11.340 filas de calendario y `validation_summary.parquet` con 15 × 2 = 30 resúmenes. Cada tabla tendrá su JSON descriptivo con periodos, decisiones y limitaciones, mediante el guardado existente. No se duplicarán las etiquetas y características en cada partición.
 4. **Invalidación coherente.** Regenerar las entradas de 01 o 03 retirará estas salidas. Repetir el cribado 04 no las invalidará: no dependen de sus resultados. Las fuentes originales se mantendrán intactas.
 5. **Documentación y verificación.** Añadir el recorrido al README y describir fórmulas de exclusión, recuentos y controles. Ejecutar el notebook con una copia temporal de los datos preparados; no editar la memoria.

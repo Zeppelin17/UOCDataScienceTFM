@@ -1,6 +1,6 @@
 # Robustez CPCV de las comparaciones de régimen
 
-Protocolo fijado tras los resultados walk-forward de M0–M3 y las retiradas individuales, antes de calcular esta comparación CPCV con datos reales. Se conocen también los experimentos CPCV anteriores del 11–13, que usaban diez características o su selección. Este análisis no es una confirmación independiente ni un prerregistro anterior a toda exploración. Sigue la guía del tutor del 15 de noviembre de 2026, apartado 5, pp. 19–21.
+Protocolo fijado tras los resultados walk-forward de M0–M3 y las retiradas individuales, antes de calcular esta comparación CPCV con datos reales. Se conocen también los experimentos CPCV anteriores del 05, 12 y 13, que usaban diez características o su selección. Este análisis no es una confirmación independiente ni un prerregistro anterior a toda exploración. Sigue la guía del tutor del 15 de noviembre de 2026, apartado 5, pp. 19–21.
 
 ## Pregunta y candidatos
 
@@ -15,11 +15,11 @@ Protocolo fijado tras los resultados walk-forward de M0–M3 y las retiradas ind
 | M2 sin retorno de 24 meses | Las otras cuatro columnas de M2 |
 | M2 sin drawdown | Las otras cuatro columnas de M2 |
 
-Se utiliza la misma logística L2 C=1 y el mismo etiquetado central. No se buscan hiperparámetros, nuevas listas, horizontes, umbrales o agrupaciones. M0 es la frecuencia positiva del entrenamiento de cada regla y partición. La logística del notebook 11, con diez características, se conserva como experimento previo; no equivale a M1.
+Se utiliza la misma logística L2 C=1 y el mismo etiquetado central. No se buscan hiperparámetros, nuevas listas, horizontes, umbrales o agrupaciones. M0 es la frecuencia positiva del entrenamiento de cada regla y partición. La logística del notebook 05, con diez características, se conserva como experimento previo; no equivale a M1.
 
 ## Datos y particiones
 
-Se requieren características y etiquetas del 03 y las dos tablas del 10. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 04, 11–13 ni del walk-forward.
+Se requieren características y etiquetas del 03 y las dos tablas del calendario inicial del 05. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 04, 05, 12 y 13 ni del walk-forward.
 
 Se mantienen seis bloques de 126 meses, quince parejas de validación, purga de un mes y embargo de seis, con el calendario y prioridades ya fijados. Los indicadores, el z-score y la interacción de M3 se construyen causalmente por fecha antes de asignar bloques. No se ajusta su historia con los bloques futuros de entrenamiento. Se reutiliza la convención de historia recortada cero de M3 y se exige que sus valores estén disponibles para toda la muestra común: no se descartan ejemplos para un candidato.
 
@@ -50,7 +50,7 @@ Los resultados se interpretarán junto al walk-forward, conservando los resultad
 
 ## Salidas e historial
 
-`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 16–18 del notebook 14 puede ejecutarse en un kernel nuevo con las tablas del 03 y del 10 guardadas; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
+`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 16–18 del notebook 14 puede ejecutarse en un kernel nuevo con las tablas del 03 y el calendario inicial del 05 guardados; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
 
 Se publican cinco tablas con JSON:
 
@@ -68,11 +68,11 @@ Cada candidato se registra antes de ajustarlo en `outputs/experiments/cpcv_regim
 
 Si falla un candidato, se detiene el recorrido, se conserva el fallo y no se devuelve una familia parcial para publicar. Las tablas y JSON mantienen el patrón del proyecto: si falla la celda de publicación, se repite completa. El historial no se elimina al regenerar datos.
 
-Preparar nuevamente 01/03 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 04, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
+Preparar nuevamente 01/03 o guardar cualquiera de las tablas del calendario inicial del 05 retira las cinco salidas CPCV. Repetir 04, publicar resultados del 05, 12 y 13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
 
 ## Comprobaciones esenciales
 
-Se comprueba la independencia del ajuste respecto a etiquetas reservadas, las cinco apariciones por ejemplo, las columnas de cada candidato y la cobertura del resumen común. La sección CPCV se prueba con tablas sintéticas y sin resultados walk-forward, verificando métricas, historial, persistencia, conservación de referencias e invalidación por 03/10. Los controles financieros, de normalización y de fronteras existentes se conservan.
+Se comprueba la independencia del ajuste respecto a etiquetas reservadas, las cinco apariciones por ejemplo, las columnas de cada candidato y la cobertura del resumen común. La sección CPCV se prueba con tablas sintéticas y sin resultados walk-forward, verificando métricas, historial, persistencia, conservación de referencias e invalidación por el 03 y el calendario inicial del 05. Los controles financieros, de normalización y de fronteras existentes se conservan.
 
 Las referencias metodológicas siguen siendo las de la guía y López de Prado (2018), capítulos 7 y 12. La agregación de probabilidades y el resumen común son decisiones de este TFM. No se necesita una nueva referencia bibliográfica para esta ampliación y no se modifica la memoria automáticamente.
 

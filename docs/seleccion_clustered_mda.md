@@ -1,10 +1,10 @@
 # Selección interna mediante Clustered MDA
 
-Protocolo del notebook 13 fijado antes de ejecutar esta variante. Se conocen los resultados de la logística con diez características y sus sombras (11/12). Este incremento es una nueva variante de selección dentro del desarrollo 1927–1989; la comparación exterior no representa la evaluación cronológica desde 1990.
+Protocolo del notebook 13 fijado antes de ejecutar esta variante. Se conocen los resultados de la logística con diez características y sus sombras del cuaderno 12. Este incremento es una nueva variante de selección dentro del desarrollo 1927–1989; la comparación exterior no representa la evaluación cronológica desde 1990.
 
 ## Separación de datos
 
-Se conservan las quince particiones exteriores del 10, con sus mismos ejemplos y exclusiones. En cada entrenamiento exterior se reserva para validación interna el último de los cuatro bloques originales disponibles. Los tres anteriores se utilizan para agrupar y ajustar la logística interna. Es una división interna única y fija, no una validación cruzada interna de cuatro particiones.
+Se conservan las quince particiones exteriores del 05, con sus mismos ejemplos y exclusiones. En cada entrenamiento exterior se reserva para validación interna el último de los cuatro bloques originales disponibles. Los tres anteriores se utilizan para agrupar y ajustar la logística interna. Es una división interna única y fija, no una validación cruzada interna de cuatro particiones.
 
 El bloque interno se define sobre sus 126 meses originales. Se intersecta con los meses de entrenamiento exterior, manteniendo todas sus exclusiones, y se aplica purga de un mes antes y después y embargo de seis meses después del intervalo interno. El primer mes de embargo coincide con la purga posterior. Las fronteras y distancias se calculan antes de retirar meses sin señal o con calentamiento. Los datos exteriores reservados nunca entran en el entrenamiento, la agrupación o la selección internos.
 
@@ -32,7 +32,7 @@ Si ningún grupo tiene importancia media positiva, el ajuste exterior conserva s
 
 La logística se reajusta con las columnas seleccionadas y todo el entrenamiento exterior original, recuperando los meses que solo se habían excluido para la separación interna. Se siguen respetando la purga y el embargo exteriores. Los bloques exteriores reservados se usan únicamente para predecir y evaluar. Son hasta sesenta ajustes: uno interno y otro exterior por cada una de las treinta combinaciones de partición y regla. Las treinta permutaciones por grupo solo recalculan predicciones.
 
-Se reutilizan la log-loss, AUC y la media de cinco predicciones por ejemplo de los notebooks anteriores. Se compara con las métricas guardadas del 11, sin entrenar de nuevo su referencia. La frecuencia de selección por variable y la composición de grupos se describen entre las quince particiones; no se usa esa frecuencia para construir retrospectivamente un único conjunto global y volver a evaluar sobre los mismos bloques.
+Se reutilizan la log-loss, AUC y la media de cinco predicciones por ejemplo de los notebooks anteriores. Se compara con las métricas guardadas del 05, sin entrenar de nuevo su referencia. La frecuencia de selección por variable y la composición de grupos se describen entre las quince particiones; no se usa esa frecuencia para construir retrospectivamente un único conjunto global y volver a evaluar sobre los mismos bloques.
 
 Esta variante puede empeorar la logística de diez características. No se declara mejor por conservar menos columnas ni se cambian los criterios tras ver la comparación. La selección se considera parte del algoritmo candidato, no quince configuraciones elegidas con los resultados exteriores. La comprobación con sombras del 12 pertenece al modelo original de diez características: no se traslada a esta variante. Su estado queda `pending_selected_pipeline_shadows`; un contraste posterior deberá considerar también el paso de selección dentro del recorrido.
 
@@ -44,13 +44,13 @@ Se guardan cinco tablas con sus JSON:
 
 - `mda_feature_groups`: una fila por característica, regla y partición; grupo, miembros, media y desviación de importancia del grupo, repeticiones positivas, selección y estado. Los estadísticos de un grupo se repiten en sus miembros para mantener una tabla plana de 300 filas. No son importancias individuales.
 - `mda_logistic_predictions`: predicciones exteriores y referencia ingenua, con las mismas claves de fecha, regla y partición.
-- `mda_logistic_monthly`: media de cinco probabilidades por regla y mes, conservando las reglas de disponibilidad del 11.
+- `mda_logistic_monthly`: media de cinco probabilidades por regla y mes, conservando las reglas de disponibilidad del 05.
 - `mda_logistic_metrics`: métricas por partición y del resumen mensual, incluidas las particiones vacías.
 - `mda_logistic_coefficients`: interceptos y coeficientes efectivamente ajustados. Una característica no seleccionada está ausente de ese ajuste, no se publica como un coeficiente estimado de cero.
 
 Los informes conservan los bloques internos, recuentos, listas de columnas seleccionadas y configuración. Antes de ajustar se registra el intento en `outputs/experiments/clustered_mda_trials.jsonl`, identificado como una variante adicional por regla. Las permutaciones de importancia y las particiones no se cuentan como configuraciones independientes. Se conservan los resultados o el error del intento.
 
-Recalcular una entrada de 01, 03, 10 u 11 retira estas cinco tablas. Recalcular 04 o 12 las conserva, porque no son entradas de la selección. Los resultados e historiales originales de 11/12 no se modifican. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
+Regenerar entradas de 01 o 03, el calendario inicial o la logística del 05 retira estas cinco tablas. Recalcular 04 o 12 las conserva, porque no son entradas de la selección. El ajuste conserva los resultados e historiales de la logística de referencia y de sus sombras. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
 
 ## Verificación prevista y referencias
 
@@ -69,4 +69,4 @@ Se ejecutó el notebook completo sobre los datos locales en un proceso limpio, b
 
 La selección mejora las probabilidades de momentum en este resumen de descubrimiento y empeora ligeramente las de reversión frente al modelo de diez características. No se han ajustado cortes, semillas o fronteras para cambiar este resultado. Ambas variantes siguen pendientes de una evaluación económica; la seleccionada no hereda el contraste con sombras del 12. Las frecuencias por variable no se han convertido en una lista global de predictores.
 
-Pasan las 63 pruebas del proyecto, incluidas las tres nuevas. Se reconstruyeron sin reentrenar las probabilidades de los modelos original y seleccionado a partir de sus coeficientes guardados, con diferencia exactamente cero. Se reconstruyeron también los grupos usando solo el entrenamiento interno y se verificó que todos sus miembros comparten estadísticos y decisión de selección. La referencia ingenua coincide exactamente con la del 11. Se revisaron los cuatro gráficos y el notebook se entrega sin salidas ni contadores de ejecución.
+Pasan las 63 pruebas del proyecto, incluidas las tres nuevas. Se reconstruyeron sin reentrenar las probabilidades de los modelos original y seleccionado a partir de sus coeficientes guardados, con diferencia exactamente cero. Se reconstruyeron también los grupos usando solo el entrenamiento interno y se verificó que todos sus miembros comparten estadísticos y decisión de selección. La referencia ingenua coincide exactamente con la del 05. Se revisaron los cuatro gráficos y el notebook se entrega sin salidas ni contadores de ejecución.

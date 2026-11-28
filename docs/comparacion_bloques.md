@@ -12,7 +12,7 @@ Este diseño se fija tras revisar el notebook 14 y antes de calcular las métric
 | M1 + media + crédito + industrias | Amplitud y dispersión de las doce carteras industriales. Ambas describen cómo se distribuye el movimiento del mercado. | 7 |
 | Diez variables | Volatilidad de 12 meses, retorno de 24 meses y distancia al máximo de 12 meses. Es el bloque directo de régimen de M2. | 10 |
 
-El orden pasa de una ampliación de los precios a dos fuentes externas y deja al final el bloque directo de régimen ya utilizado. La posición de cada bloque se fija por su significado y fuente. Cada comparación mide su aportación **dadas las variables ya presentes**. Todos los escalones se calculan aunque el anterior empeore. El último usa las mismas diez candidatas del notebook 11 en una prueba cronológica. Los retrasos y las definiciones de las variables se conservan.
+El orden pasa de una ampliación de los precios a dos fuentes externas y deja al final el bloque directo de régimen ya utilizado. La posición de cada bloque se fija por su significado y fuente. Cada comparación mide su aportación **dadas las variables ya presentes**. Todos los escalones se calculan aunque el anterior empeore. El último usa las mismas diez candidatas del notebook 05 en una prueba cronológica. Los retrasos y las definiciones de las variables se conservan.
 
 ## Agrupación por correlación
 

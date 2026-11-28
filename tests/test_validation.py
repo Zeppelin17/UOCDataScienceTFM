@@ -147,12 +147,15 @@ def test_samples_notebook_persistence_and_upstream_invalidations(tmp_path, monke
     monkeypatch.setattr("tfm.sources.shiller.urlopen", lambda *a, **k: pytest.fail("No descargar"))
     monkeypatch.setattr("tfm.sources.french.urlopen", lambda *a, **k: pytest.fail("No descargar"))
     monkeypatch.setattr("tfm.diagnostics.urlopen", lambda *a, **k: pytest.fail("No descargar contexto"))
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/10_validacion_temporal.ipynb").read_text())
+    path_notebook = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    notebook = json.loads(path_notebook.read_text())
     namespace = {}
     for cell in notebook["cells"]:
+        if cell["id"] == "05-calendario-inicial":
+            break
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "10_validacion_temporal.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), path_notebook.name, "exec"), namespace)
     plt.close("all")
     assert all(path.read_bytes() == content for path, content in previous.items())
     assert namespace["resumen"].train_classifier_ready.all() and namespace["resumen"].validation_auc_estimable.all()

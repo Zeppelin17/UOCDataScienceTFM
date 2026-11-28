@@ -206,13 +206,13 @@ def load_logistic_inputs(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict, 
     try:
         pd.testing.assert_frame_equal(saved_summary, summarize_validation(splits, samples), check_exact=True)
     except AssertionError as exc:
-        raise ValueError("Las particiones no corresponden a las entradas actuales; ejecuta el notebook 10.") from exc
+        raise ValueError("Las particiones no corresponden a las entradas actuales; ejecuta la sección del calendario inicial del notebook 05.") from exc
     return samples, splits, label_report, preparation
 
 
 def load_logistic_results(root: Path, samples: pd.DataFrame, splits: pd.DataFrame,
                           label_report: dict) -> tuple[pd.DataFrame, dict]:
-    """Contrastar las salidas del 11 sin volver a ajustar el modelo original."""
+    """Contrastar las salidas de la logística del 05 sin volver a ajustar el modelo original."""
     from tfm.data import read_result
 
     stored = {name: read_result(root, name) for name in
@@ -225,7 +225,7 @@ def load_logistic_results(root: Path, samples: pd.DataFrame, splits: pd.DataFram
             or report.get("versions") != current_versions or report.get("experiment_status") != "completed"
             or not report.get("attempt")
             or any(info.get("attempt") != report["attempt"] for _, info in stored.values())):
-        raise ValueError("Ejecuta el notebook 11 con las entradas y el entorno actuales antes de continuar.")
+        raise ValueError("Ejecuta la sección de logística del notebook 05 con las entradas y el entorno actuales antes de continuar.")
     predictions = stored["logistic_predictions"][0]
     keys = ["split_id", "strategy", "target_period", "label"]
     expected = splits.loc[splits.role.eq("validation"), ["split_id", "target_period"]].merge(
@@ -238,7 +238,7 @@ def load_logistic_results(root: Path, samples: pd.DataFrame, splits: pd.DataFram
         pd.testing.assert_frame_equal(monthly, stored["logistic_monthly"][0], check_exact=True)
         pd.testing.assert_frame_equal(metrics, stored["logistic_metrics"][0], check_exact=True)
     except (AssertionError, KeyError) as exc:
-        raise ValueError("Las salidas del 11 no coinciden con los ejemplos actuales; vuelve a ejecutarlo.") from exc
+        raise ValueError("Las salidas de la logística no coinciden con los ejemplos actuales; repite la sección 3 del notebook 05.") from exc
     return metrics, report
 
 

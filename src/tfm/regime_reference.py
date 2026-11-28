@@ -33,7 +33,7 @@ def run_regime_reference(root: Path) -> tuple[dict[str, pd.DataFrame], dict]:
     try:
         pd.testing.assert_frame_equal(saved_summary, coverage, check_exact=True)
     except AssertionError as exc:
-        raise ValueError("El resumen CPCV no corresponde a las entradas actuales; ejecuta el notebook 10.") from exc
+        raise ValueError("El resumen CPCV no corresponde a las entradas actuales; ejecuta la sección 1 del notebook 05.") from exc
 
     record = {"attempt": datetime.now(timezone.utc).isoformat(), "variant": REFERENCE_VARIANT,
               "candidate": "Logística M1 · 120 meses", "purpose": "reference_before_adding_regime",

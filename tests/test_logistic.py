@@ -130,16 +130,22 @@ def test_notebook_persistence_trial_history_and_invalidation(tmp_path, monkeypat
     summary = summarize_validation(splits, samples)
     save_result(tmp_path, "monthly_features", features, {"feature_columns": FEATURE_COLUMNS})
     save_result(tmp_path, "labelled_signals", labels, {"feature_columns": FEATURE_COLUMNS, "parameters": PARAMETERS})
-    save_result(tmp_path, "validation_splits", splits, {})
-    save_result(tmp_path, "validation_summary", summary, {})
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/11_regresion_logistica.ipynb").read_text())
+    path_notebook = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    cells = json.loads(path_notebook.read_text())["cells"]
+    start = next(i for i, cell in enumerate(cells) if cell["id"] == "05-calendario-inicial")
+    setup = next(cell for cell in cells if cell["id"] == "05-inicio")
     namespace = {}
-    for cell in notebook["cells"]:
+    for cell in [setup, *cells[start:]]:
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "11_regresion_logistica.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), path_notebook.name, "exec"), namespace)
     plt.close("all")
+    saved_splits, calendar_report = read_result(tmp_path, "validation_splits")
+    saved_summary, _ = read_result(tmp_path, "validation_summary")
+    pd.testing.assert_frame_equal(saved_splits, splits, check_exact=True)
+    pd.testing.assert_frame_equal(saved_summary, summary, check_exact=True)
+    assert calendar_report["min_history"] == 36
     report = namespace["informe"]
     assert report["skill_gate_status"] == "pending_model_shadows" and report["experiment_status"] == "completed"
     predictions, _ = read_result(tmp_path, "logistic_predictions")

@@ -1,12 +1,12 @@
 # Primer modelo: regresión logística L2
 
-Diseño fijado el 14 de noviembre de 2026, antes de entrenar este experimento. Es el siguiente incremento al notebook 10 y conserva las decisiones de la memoria. Se entregan probabilidades de validación de descubrimiento; todavía no decisiones de cartera ni una evaluación desde 1990.
+Diseño fijado el 14 de noviembre de 2026, antes de entrenar este experimento. El diseño y sus resultados se conservan en la sección 3 del cuaderno 05. Se entregan probabilidades de validación de descubrimiento; todavía no decisiones de cartera ni una evaluación desde 1990.
 
 ## Pregunta y datos
 
 ¿Las diez características ayudan a distinguir qué señales mensuales superan al efectivo, mejor que conocer únicamente la proporción de éxitos del entrenamiento?
 
-Se ajusta un modelo por regla y partición: momentum y reversión, quince particiones CPCV cada una. Las entradas son las tablas 03 y las particiones guardadas por el 10. Se reconstruyen las diez transformaciones causales fijas, sin leer resultados del 04, seleccionar sus asociaciones significativas o volver a ajustar un escalador con todo el desarrollo. Se conservan purga de un mes y embargo de seis. Antes del entrenamiento se compara el resumen de particiones guardado con el calculado sobre las entradas actuales; si difiere, se requiere repetir el 10.
+Se ajusta un modelo por regla y partición: momentum y reversión, quince particiones CPCV cada una. Las entradas son las tablas del 03 y las particiones iniciales guardadas en la sección 2 del 05. Se reconstruyen las diez transformaciones causales fijas, sin leer resultados del 04, seleccionar sus asociaciones significativas o volver a ajustar un escalador con todo el desarrollo. Se conservan purga de un mes y embargo de seis. Antes del entrenamiento se compara el resumen de particiones guardado con el calculado sobre las entradas actuales; si difiere, se requiere repetir el 05.
 
 La variable objetivo es `label` del 03: operación aislada neta de costes, dividendos y préstamo frente a RF. La alternativa sin negociación no se entrena aquí. Solo entran los meses con señal activa, etiqueta binaria y las diez características transformadas disponibles. Las fechas, los resultados realizados y las marcas de control no son predictores. Ningún importe desde 1990 se consulta.
 
@@ -43,7 +43,7 @@ No se selecciona una configuración ganadora en función de estas métricas. La 
 
 ## Entrega y registro sencillo
 
-`11_regresion_logistica.ipynb` muestra el diseño, recuentos, una comparación de probabilidades, log-loss/AUC y coeficientes por partición. Las funciones están en `src/tfm/logistic.py`. Se incorpora scikit-learn mediante el extra opcional `models`, en vez de mantener un optimizador propio. SciPy y las demás bibliotecas que instala son dependencias transitivas. El flujo 01–10 no necesita importar scikit-learn para funcionar.
+La sección de logística de `05_modelado_y_validacion_temporal.ipynb` muestra el diseño, recuentos, una comparación de probabilidades, log-loss/AUC y coeficientes por partición. Las funciones están en `src/tfm/logistic.py`. Se incorpora scikit-learn mediante el extra opcional `models`, en vez de mantener un optimizador propio. SciPy y las demás bibliotecas que instala son dependencias transitivas. El flujo 01–10 no necesita importar scikit-learn para funcionar.
 
 Se guardan cuatro Parquet con sus JSON en `data/processed/`:
 
@@ -56,7 +56,7 @@ Se guardan cuatro Parquet con sus JSON en `data/processed/`:
 
 Antes del primer ajuste se añade un evento a `outputs/experiments/logistic_trials.jsonl`. Al terminar se añade su resultado, o el error si falla. Es un historial científico mínimo con la variante, las reglas, las entradas previstas, los costes, la versión de la biblioteca y las métricas agregadas, separado de las tablas reemplazables. No contiene firmas de archivos ni un gestor de ejecuciones. Repetir la misma variante registra otro intento, no otra configuración candidata. Las quince particiones tampoco se cuentan como quince variantes; DSR/PBO requerirán más adelante los ensayos y retornos correspondientes, con sus propios supuestos.
 
-Regenerar entradas de 01 o 03, o guardar las particiones del 10, retira las cuatro tablas del 11. Repetir el 04 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
+Regenerar entradas de 01 o 03, o publicar el calendario inicial del 05, retira las cuatro tablas de la logística. Repetir el 04 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
 
 ## Comprobaciones esenciales
 
@@ -84,4 +84,4 @@ Pasan las 58 pruebas del proyecto, incluidas las cuatro comprobaciones del incre
 
 ## Continuación del experimento
 
-El notebook 12 aplica el [protocolo de sombras de la logística](sombras_logistica.md). Lee estas salidas sin volver a ajustar el modelo original y guarda su comparación aparte. Sus criterios se fijan después de conocer las métricas anteriores y antes de calcular las sombras. El estado pendiente de sombras en los informes originales del 11 describe su alcance; la comparación posterior pertenece a los informes del 12.
+El notebook 12 aplica el [protocolo de sombras de la logística](sombras_logistica.md). Lee estas salidas sin volver a ajustar el modelo original y guarda su comparación aparte. Sus criterios se fijan después de conocer las métricas anteriores y antes de calcular las sombras. El estado pendiente de sombras en los informes originales del 05 describe su alcance; la comparación posterior pertenece a los informes del 12.

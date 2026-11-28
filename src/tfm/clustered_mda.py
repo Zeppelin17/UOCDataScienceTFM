@@ -29,7 +29,7 @@ def build_inner_splits(splits: pd.DataFrame) -> pd.DataFrame:
     try:
         pd.testing.assert_frame_equal(splits, build_temporal_splits()[0], check_exact=True)
     except AssertionError as exc:
-        raise ValueError("Se requieren las particiones fijas del notebook 10.") from exc
+        raise ValueError("Se requieren las particiones del calendario inicial del notebook 05.") from exc
     pieces = []
     for _, part in splits.groupby("split_id", sort=True):
         part = part.copy()

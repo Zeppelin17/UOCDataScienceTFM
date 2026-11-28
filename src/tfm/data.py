@@ -331,13 +331,13 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             raise ValueError("Resultado sin preparación válida; repite su notebook.")
         if name in REGIME_VALIDATION_RESULTS and (summary.get("min_history") != REGIME_MIN_HISTORY
                 or summary.get("cpcv_calendar_start") != REGIME_CPCV_START or summary.get("cpcv_calendar_end") != END):
-            raise ValueError("El resultado no corresponde al calendario CPCV con 120 meses; ejecuta el notebook 10.")
+            raise ValueError("El resultado no corresponde al calendario CPCV con 120 meses; ejecuta la sección 1 del notebook 05.")
         if name in {VALIDATION_RESULTS[0], REGIME_VALIDATION_RESULTS[0]}:
             calendar_start = REGIME_CPCV_START if name == REGIME_VALIDATION_RESULTS[0] else START
             try:
                 pd.testing.assert_frame_equal(table, build_temporal_splits(calendar_start=calendar_start)[0], check_exact=True)
             except AssertionError as exc:
-                raise ValueError("Las particiones no corresponden al diseño; ejecuta el notebook 10.") from exc
+                raise ValueError("Las particiones no corresponden al diseño; ejecuta el calendario correspondiente en el notebook 05.") from exc
         if name == "walk_forward_splits":
             try:
                 pd.testing.assert_frame_equal(table, build_walk_forward_splits(), check_exact=True)
@@ -588,11 +588,11 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in MDA_RESULTS:
             raise ValueError("Faltan resultados de selección de grupos; ejecuta el notebook 13.") from exc
         if name in LOGISTIC_RESULTS:
-            raise ValueError("Faltan resultados de la logística; ejecuta primero el notebook 11.") from exc
+            raise ValueError("Faltan resultados de la logística; ejecuta la sección de logística del notebook 05.") from exc
         if name in MODEL_SHADOW_RESULTS:
             raise ValueError("Faltan las sombras del modelo; ejecuta el notebook 12.") from exc
         if name in REGIME_VALIDATION_RESULTS:
-            raise ValueError("Faltan las particiones CPCV con 120 meses; ejecuta el notebook 10.") from exc
+            raise ValueError("Faltan las particiones CPCV con 120 meses; ejecuta la sección 1 del notebook 05.") from exc
         if name in REGIME_REFERENCE_RESULTS:
             raise ValueError("Falta la referencia M0/M1 con 120 meses; ejecuta su sección del notebook 14.") from exc
         if name in REGIME_COMPOUND_RESULTS:
