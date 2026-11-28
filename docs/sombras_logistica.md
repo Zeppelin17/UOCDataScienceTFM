@@ -10,7 +10,7 @@ La guía 1.B pide AUC aproximadamente a partir de 0,54, log-loss inferior al ing
 
 ## Qué se desplaza
 
-Se reconstruyen las diez características transformadas con las fórmulas causales documentadas junto a los calendarios del 10, sobre las variables del 03, sin leer resultados del cribado 09. La rotación utiliza los 713 meses consecutivos con las diez transformaciones disponibles, de agosto de 1930 a diciembre de 1989. Se desplazan juntas las diez columnas, con el mismo desplazamiento para ambas reglas. Se conserva su relación contemporánea y el orden interno salvo el empalme circular. No se vuelve a estimar la transformación sobre la serie desplazada.
+Se reconstruyen las diez características transformadas con las fórmulas causales documentadas junto a los calendarios del 10, sobre las variables del 03, sin leer resultados del cribado 04. La rotación utiliza los 713 meses consecutivos con las diez transformaciones disponibles, de agosto de 1930 a diciembre de 1989. Se desplazan juntas las diez columnas, con el mismo desplazamiento para ambas reglas. Se conserva su relación contemporánea y el orden interno salvo el empalme circular. No se vuelve a estimar la transformación sobre la serie desplazada.
 
 Las fechas de decisión y objetivo, las etiquetas, las señales, las marcas de disponibilidad y las particiones permanecen en sus posiciones originales. Los meses previos de calentamiento tampoco se convierten en ejemplos. La selección de meses con operación se aplica después de desplazar sobre el calendario completo; desplazar solo los 442 ejemplos de momentum comprimiría los meses en efectivo. Los ejemplos de validación siguen siendo los 442 de momentum y los 710 de reversión, con cinco predicciones cada uno.
 
@@ -47,7 +47,7 @@ Se exige la lista completa de desplazamientos, con ambas reglas y métricas fini
 - Los JSON acompañantes describen el calendario, los desplazamientos, el modelo, la agregación, la regla del percentil y las limitaciones.
 - `outputs/experiments/logistic_shadow_trials.jsonl`: inicio y resultado o fallo del recorrido, identificado como referencia de sombras de la variante del 11. Las 642 rotaciones se distinguen de configuraciones candidatas para la selección posterior; tampoco equivalen a ensayos independientes para DSR.
 
-Las salidas del 11 y su historial permanecen intactos. Recalcular cualquiera de las tablas del 11 retira las dos tablas del 12. Regenerar las entradas anteriores también las retira. Repetir el cribado 09 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
+Las salidas del 11 y su historial permanecen intactos. Recalcular cualquiera de las tablas del 11 retira las dos tablas del 12. Regenerar las entradas anteriores también las retira. Repetir el cribado 04 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
 
 ## Comprobaciones esenciales
 

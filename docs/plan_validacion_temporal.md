@@ -8,7 +8,7 @@ Las secciones 1–10 documentan el recorrido inicial. La [sección 11](#11-calen
 
 Preparar las particiones de descubrimiento de 1927–1989 antes de entrenar el filtro de momentum y el de reversión. El notebook explicará qué fechas se utilizan para aprender, cuáles para validar y cuáles se excluyen por proximidad temporal o por no contener un ejemplo utilizable.
 
-Se mantendrán las diez candidatas. Las cuatro asociaciones favorables del notebook 09 no serán una selección de variables. El periodo desde 1990 permanece fuera de este incremento.
+Se mantendrán las diez candidatas. Las cuatro asociaciones favorables del notebook 04 no serán una selección de variables. El periodo desde 1990 permanece fuera de este incremento.
 
 Las decisiones de seis bloques, purga de un mes y embargo de entre tres y seis meses proceden de la guía del tutor del 7 de noviembre. Elegir dos bloques de validación y fijar seis meses de embargo son decisiones concretas del TFM, anteriores al entrenamiento y a sus métricas. No se compararán embargos para escoger el más rentable.
 
@@ -51,7 +51,7 @@ Estas separaciones se calculan en meses calendario. Un mes sin señal, una ausen
 
 ## 4. Ejemplos utilizables y preparación de características
 
-Se leerán las tablas de los notebook 03. El recorrido de preparación será **01 → 03 → 10**. El 09 no es un requisito: sus contrastes, valores p y listas de asociaciones no alimentarán la validación.
+Se leerán las tablas del notebook 03. El recorrido de preparación será **01 → 03 → 10**. El 04 no es un requisito: sus contrastes, valores p y listas de asociaciones no alimentarán la validación.
 
 Se reconstruirá la preparación causal ya definida mediante `transform_features`, a partir de las características del 03, sin leer las tablas `screening_*`: 36 observaciones anteriores, límites 1/99 y z-score con historia pasada. Las diez transformaciones son definiciones fijas de los predictores, sin utilizar etiquetas para ajustar sus fórmulas o parámetros. La historia de covariables observadas se actualiza cronológicamente, independientemente del papel de cada fecha en CPCV; no se ajusta un escalador usando todo el desarrollo.
 
@@ -86,7 +86,7 @@ Esta comprobación usa los resultados binarios solo para describir cobertura de 
 1. **Módulo `src/tfm/validation.py`.** Construir el calendario de bloques y las quince particiones, con purga/embargo y controles de etiquetas. Separar la pertenencia temporal de la disponibilidad de un ejemplo por regla. Reutilizar la preparación causal existente.
 2. **Notebook `10_validacion_temporal.ipynb`.** Explicar la diferencia entre descubrimiento y evaluación cronológica; mostrar los seis bloques, las quince combinaciones y un gráfico con colores para entrenamiento, validación, purga y embargo. Permitir inspeccionar una partición por su número y mostrar los recuentos de ambas reglas.
 3. **Salidas sencillas.** Guardar `validation_splits.parquet` con 15 × 756 = 11.340 filas de calendario y `validation_summary.parquet` con 15 × 2 = 30 resúmenes. Cada tabla tendrá su JSON descriptivo con periodos, decisiones y limitaciones, mediante el guardado existente. No se duplicarán las etiquetas y características en cada partición.
-4. **Invalidación coherente.** Regenerar las entradas de 01 o 03 retirará estas salidas. Repetir el cribado 09 no las invalidará: no dependen de sus resultados. Las fuentes originales se mantendrán intactas.
+4. **Invalidación coherente.** Regenerar las entradas de 01 o 03 retirará estas salidas. Repetir el cribado 04 no las invalidará: no dependen de sus resultados. Las fuentes originales se mantendrán intactas.
 5. **Documentación y verificación.** Añadir el recorrido al README y describir fórmulas de exclusión, recuentos y controles. Ejecutar el notebook con una copia temporal de los datos preparados; no editar la memoria.
 
 No se añaden dependencias, CLI, ficheros de configuración o un gestor de experimentos. Los parámetros fijados serán visibles en el notebook y las funciones reutilizables estarán en el módulo.
@@ -112,7 +112,7 @@ El contexto de etiquetas y el cribado descriptivo están en [etiquetado.md](etiq
 
 El notebook muestra el calendario completo, sus quince combinaciones, un gráfico de papeles por fecha y la frontera de una partición seleccionada por número. Las etiquetas se comprueban antes de contar ejemplos: calendario de ambas reglas, horizonte de un mes, señal activa con etiqueta binaria y correspondencia de las características incrustadas con la tabla de características del 03. Si faltan ambas clases se mantiene la partición y se marca la limitación, sin ajustar fechas. Los recuentos no son métricas predictivas.
 
-Las dos tablas y sus informes se guardan mediante las funciones existentes. Si una celda de guardado falla, debe repetirse completa antes de utilizar las salidas, pues se publican por separado. Regenerar entradas de 01 o 03 retira las particiones anteriores; guardar resultados del cribado las conserva. No se modifican los motores financieros ni se añaden dependencias. La preparación causal utiliza exactamente las mismas fórmulas y calentamiento que el diseño, sin tomar resultados de las tablas del 09.
+Las dos tablas y sus informes se guardan mediante las funciones existentes. Si una celda de guardado falla, debe repetirse completa antes de utilizar las salidas, pues se publican por separado. Regenerar entradas de 01 o 03 retira las particiones anteriores; guardar resultados del cribado las conserva. No se modifican los motores financieros ni se añaden dependencias. La preparación causal utiliza exactamente las mismas fórmulas y calentamiento que el diseño, sin tomar resultados de las tablas del 04.
 
 ## 10. Verificación de la implementación
 
@@ -133,7 +133,7 @@ Con las diez variables actuales y 120 observaciones mensuales anteriores válida
 | 5 | 1972-08 | 1981-04 | 105 |
 | 6 | 1981-05 | 1989-12 | 104 |
 
-Cada combinación reserva dos bloques de prueba. Se mantienen la purga de un mes en cada frontera, el embargo de seis meses desde el final de la prueba y la unión de intervalos adyacentes. En total se guardan 9.435 filas de calendario en `validation_120_splits` y 30 recuentos por regla y combinación en `validation_120_summary`. La preparación parte de las características y etiquetas del 03. Regenerar entradas de 01 o 03 invalida los dos calendarios. Las salidas del cribado 09 son independientes.
+Cada combinación reserva dos bloques de prueba. Se mantienen la purga de un mes en cada frontera, el embargo de seis meses desde el final de la prueba y la unión de intervalos adyacentes. En total se guardan 9.435 filas de calendario en `validation_120_splits` y 30 recuentos por regla y combinación en `validation_120_summary`. La preparación parte de las características y etiquetas del 03. Regenerar entradas de 01 o 03 invalida los dos calendarios. Las salidas del cribado 04 son independientes.
 
 Al ejecutar el notebook con los datos locales, las 15 combinaciones tienen ambas clases en entrenamiento y prueba para cada regla. Los tamaños siguientes describen la cobertura con las etiquetas actuales.
 

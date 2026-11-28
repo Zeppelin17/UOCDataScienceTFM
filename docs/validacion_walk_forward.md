@@ -34,7 +34,7 @@ Se implementan tres retiradas individuales de M2: sin volatilidad, sin retorno d
 
 Cada mes del desarrollo tiene un papel en cada partición: `train`, `purge`, `validation` o `future`. Solo después se filtra por `sample_usable`. Esta marca conserva la disponibilidad de las diez características y el mismo calentamiento de los experimentos anteriores, aunque M1 solo utilice dos columnas. Así se fija una muestra común para futuras comparaciones sin ampliar cada variante con los meses que más le convengan.
 
-No se exige ejecutar 09–13. El 14 reconstruye los ejemplos de 03 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 11: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
+No se exige ejecutar 04 y 10–13. El 14 reconstruye los ejemplos de 03 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 11: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
 
 ## Probabilidades, métricas y disponibilidad
 
@@ -72,7 +72,7 @@ La [estructura de entrega](estructura_notebooks.md) integrará este recorrido en
 
 Antes de ajustar se registra el intento en `outputs/experiments/walk_forward_trials.jsonl`, con listas de columnas, parámetros, calendario y guía. Se conserva terminación, métricas o fallo. M1 cuenta como una configuración por regla, no como cuarenta; M0 es su referencia. Una repetición idéntica es otro intento de la misma variante. Los historiales anteriores no se modifican.
 
-Recalcular entradas de 01 o 03 retira estas cinco tablas; recalcular 09–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
+Recalcular entradas de 01 o 03 retira estas cinco tablas; recalcular 04 y 10–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
 
 ## Ampliación M2: comparación directa del bloque de régimen
 
@@ -93,7 +93,7 @@ Se guardan cuatro tablas adicionales con JSON:
 | `walk_forward_regime_coefficients` | Intercepto y cinco coeficientes de cada año y regla, con estado del ajuste. |
 | `walk_forward_regime_comparison` | Diferencias M2–M1 de AUC y M1–M2 de log-loss, con disponibilidad y mejora anual. |
 
-Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; repetir 09–13 no las invalida. El historial permanece.
+Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; repetir 04 y 10–13 no las invalida. El historial permanece.
 
 El estado de M2 es `pending_matched_cpcv_regime_shadows_and_economic_evaluation`. La robustez CPCV equivalente, las sombras específicas, selección interna, interpretación y utilidad económica siguen pendientes. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
 
@@ -113,7 +113,7 @@ Se ajustan únicamente ochenta modelos de M3 con los mismos años, etiquetas, ex
 
 Se guardan cuatro tablas: `walk_forward_interaction_predictions` (probabilidades M0–M3 emparejadas), `walk_forward_interaction_metrics` (82 filas de M3), `walk_forward_interaction_coefficients` (560 filas: intercepto y seis columnas por año/regla) y `walk_forward_interaction_comparison` (164 filas: cada año y total para M3 frente a M1 y frente a M2). `reference_model` identifica la comparación; las columnas de referencia se llaman `auc_reference` y `log_loss_reference`.
 
-La comparación M3–M2 estudia añadir la interacción; M3–M1 estudia el bloque de régimen completo. Ambas usan el mismo candidato entrenado y no cuentan como dos configuraciones. El historial registra una nueva variante por regla, su fórmula, convención de escala e intentos de referencia. Republicar M0/M1 retira M2 y M3; republicar M2 retira M3. El resto de entradas anteriores sigue invalidando las tres familias y 09–13 las conserva.
+La comparación M3–M2 estudia añadir la interacción; M3–M1 estudia el bloque de régimen completo. Ambas usan el mismo candidato entrenado y no cuentan como dos configuraciones. El historial registra una nueva variante por regla, su fórmula, convención de escala e intentos de referencia. Republicar M0/M1 retira M2 y M3; republicar M2 retira M3. El resto de entradas anteriores sigue invalidando las tres familias y 04 y 10–13 las conserva.
 
 Se mantienen cuarenta años previstos por regla y comparación, con veintiuno favorables como mayoría estricta. El estado es `pending_matched_cpcv_interaction_shadows_and_economic_evaluation`. Las retiradas individuales se desarrollan en el apartado siguiente. Sombras específicas, robustez CPCV, selección interna, SHAP y evaluación económica siguen pendientes. No se cambia la fórmula ni el criterio de estabilidad después de ver M3 y una mejora predictiva no basta para aceptar el régimen.
 

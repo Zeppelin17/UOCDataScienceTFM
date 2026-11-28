@@ -600,7 +600,7 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in REGIME_M2_RESULTS:
             raise ValueError("Falta M2 con compuestos; ejecuta su sección del notebook 14.") from exc
         if name in SCREENING_RESULTS:
-            raise ValueError("Falta el cribado con 120 meses; ejecuta el notebook 09.") from exc
+            raise ValueError("Falta el cribado con 120 meses; ejecuta el notebook 04.") from exc
         if name == "labelled_signals":
             raise ValueError("Faltan las etiquetas; ejecuta primero el notebook 03.") from exc
         if name == "monthly_features":

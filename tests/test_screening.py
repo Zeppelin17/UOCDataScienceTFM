@@ -244,12 +244,12 @@ def test_notebook_continuous_response_persistence_and_invalidations(tmp_path, mo
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("tfm.sources.shiller.urlopen", lambda *a, **k: pytest.fail("No descargar"))
     monkeypatch.setattr("tfm.sources.french.urlopen", lambda *a, **k: pytest.fail("No descargar"))
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/09_cribado_regimen.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/04_analisis_exploratorio.ipynb").read_text())
     namespace = {}
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "09_cribado_regimen.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), "04_analisis_exploratorio.ipynb", "exec"), namespace)
     monthly = pd.read_parquet(tmp_path / "data/processed" / f"{RESULT_NAMES[0]}.parquet")
     assert previous.read_bytes() == previous_bytes
     expected = simulate_baselines(components, signals, PARAMETERS)

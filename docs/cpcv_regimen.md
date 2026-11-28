@@ -19,7 +19,7 @@ Se utiliza la misma logística L2 C=1 y el mismo etiquetado central. No se busca
 
 ## Datos y particiones
 
-Se requieren características y etiquetas del 03 y las dos tablas del 10. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 09, 11–13 ni del walk-forward.
+Se requieren características y etiquetas del 03 y las dos tablas del 10. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 04, 11–13 ni del walk-forward.
 
 Se mantienen seis bloques de 126 meses, quince parejas de validación, purga de un mes y embargo de seis, con el calendario y prioridades ya fijados. Los indicadores, el z-score y la interacción de M3 se construyen causalmente por fecha antes de asignar bloques. No se ajusta su historia con los bloques futuros de entrenamiento. Se reutiliza la convención de historia recortada cero de M3 y se exige que sus valores estén disponibles para toda la muestra común: no se descartan ejemplos para un candidato.
 
@@ -68,7 +68,7 @@ Cada candidato se registra antes de ajustarlo en `outputs/experiments/cpcv_regim
 
 Si falla un candidato, se detiene el recorrido, se conserva el fallo y no se devuelve una familia parcial para publicar. Las tablas y JSON mantienen el patrón del proyecto: si falla la celda de publicación, se repite completa. El historial no se elimina al regenerar datos.
 
-Preparar nuevamente 01/03 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 09, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
+Preparar nuevamente 01/03 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 04, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
 
 ## Comprobaciones esenciales
 

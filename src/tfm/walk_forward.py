@@ -53,7 +53,7 @@ def build_walk_forward_splits() -> pd.DataFrame:
 
 
 def load_walk_forward_inputs(root: Path, *, min_history: int = MIN_HISTORY) -> tuple[pd.DataFrame, dict, dict]:
-    """Reconstruir la muestra común del desarrollo sin requerir los notebooks 09–13."""
+    """Reconstruir la muestra común del desarrollo sin requerir los notebooks 04 y 10–13."""
     from tfm.data import read_result
 
     features, _ = read_result(root, "monthly_features")

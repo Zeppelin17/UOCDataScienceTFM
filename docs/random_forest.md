@@ -36,13 +36,13 @@ Este incremento se limita al walk-forward. CPCV equivalente, sombras específica
 
 ## Archivos y registro
 
-Las secciones 23–25 del notebook 14 pueden ejecutarse por separado con 01/03 y M0/M1/M2 logísticos preparados. No necesitan 09–13, CPCV del 14, M3 logístico o sus cuentas económicas. Se reutiliza scikit-learn ya instalado; no hay dependencias nuevas, CLI o configuraciones de entrada.
+Las secciones 23–25 del notebook 14 pueden ejecutarse por separado con 01/03 y M0/M1/M2 logísticos preparados. Pueden ejecutarse con las entradas indicadas y las referencias guardadas. Se reutiliza scikit-learn ya instalado; no hay dependencias nuevas, CLI o configuraciones de entrada.
 
 `src/tfm/forest.py` contiene el recorrido. Se publican cuatro tablas `forest_walk_forward_*`: predicciones (incluyen las referencias originales), métricas de los tres candidatos y M0, diagnóstico de los 240 ajustes y las cinco comparaciones. M0 se muestra una sola vez, sin tratarlo como otro bosque ajustado. No se guardan árboles serializados o coeficientes ficticios.
 
 Cada candidato por regla es una configuración nueva y se registra antes de ajustar en `outputs/experiments/forest_trials.jsonl`, con fin o fallo. Los años y árboles no se cuentan como configuraciones nuevas. Repetir la misma lista y parámetros conserva su identidad, pero no borra intentos ni decisiones ya observados. El registro no determina por sí solo el número efectivo de ensayos del futuro DSR/PBO.
 
-Regenerar datos, características, etiquetas o publicar M0/M1/M2 logísticos retira estas cuatro tablas. Repetir 09–13, CPCV del 14, M3 logístico, las retiradas o las cuentas económicas las conserva: no son entradas del bosque. Publicar el bosque conserva las referencias previas. No se modifica la memoria automáticamente; las referencias bibliográficas ya previstas para árboles/bosques se revisarán al redactar el apartado correspondiente.
+Regenerar datos, características, etiquetas o publicar M0/M1/M2 logísticos retira estas cuatro tablas. Repetir 04 y 10–13, CPCV del 14, M3 logístico, las retiradas o las cuentas económicas las conserva: no son entradas del bosque. Publicar el bosque conserva las referencias previas. No se modifica la memoria automáticamente; las referencias bibliográficas ya previstas para árboles/bosques se revisarán al redactar el apartado correspondiente.
 
 ## Resultado de la ejecución local
 

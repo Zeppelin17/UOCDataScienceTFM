@@ -1,17 +1,17 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos 01–03 ya están consolidados. Los cuadernos 09–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos 01–04 ya están consolidados. Los cuadernos 10–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
 
 ## Siete preguntas, siete cuadernos
 
-Los nombres 01–03 corresponden a los cuadernos disponibles. Los restantes son los previstos para la entrega.
+Los nombres 01–04 corresponden a los cuadernos disponibles. Los restantes son los previstos para la entrega.
 
 | Notebook previsto | Pregunta y contenido | Procedencia actual |
 |---|---|---|
 | `01_datos_y_fuentes.ipynb` | ¿Qué datos tenemos y qué significan? Fuentes, cobertura, diagnóstico de medias frente a cierres, preparación de Shiller, RF, dividendos aproximados, crédito e industrias. Fechas, unidades y limitaciones. | Consolidado. 00–02 originales. El 03 prepara las variables de contexto. |
 | `02_estrategias_de_referencia.ipynb` | ¿Cómo funcionan las reglas y contra qué compararemos el filtro? Señales, contabilidad, comprar y mantener, momentum, reversión, costes, sensibilidad, veto bajista y exposición por volatilidad. | Consolidado. Explicación de señales del 01 original y simulaciones de 03–06. |
-| `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | Consolidado. Integra 07–08 originales y conserva su preparación compartida por 09, 10 y 14. |
-| `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | 09. |
+| `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | Consolidado. Integra 07–08 originales y conserva su preparación compartida por 04, 10 y 14. |
+| `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | Consolidado. Cribado del cuaderno 09 original. |
 | `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | 10, 11, 14 y sus próximas ampliaciones. |
 | `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | 12–13 y ampliaciones pendientes. |
 | `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado y comparación de referencias por subperiodos. | `evaluacion_final.ipynb` ensaya el procedimiento dentro del desarrollo. |

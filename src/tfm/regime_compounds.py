@@ -65,13 +65,13 @@ def run_regime_compounds(root: Path) -> tuple[dict[str, pd.DataFrame], dict]:
     cpcv, _ = read_result(root, REGIME_RESULT_NAMES[0])
     if (screening.get("status") != "passed" or screening.get("min_history") != REGIME_MIN_HISTORY
             or screening.get("first_target") != REGIME_CPCV_START or screening.get("last_target") != END):
-        raise ValueError("Ejecuta el notebook 09 para preparar las series mensuales con 120 meses.")
+        raise ValueError("Ejecuta el notebook 04 para preparar las series mensuales con 120 meses.")
     ready = monthly.loc[monthly.screening_ready]
     expected = pd.period_range(REGIME_CPCV_START, END, freq="M").astype(str).tolist()
     if (set(ready.strategy) != set(RULES)
             or any(ready.loc[ready.strategy.eq(rule), "target_period"].tolist() != expected for rule in RULES)
             or not np.isfinite(ready[MODEL_COLUMNS].to_numpy(dtype=float)).all()):
-        raise ValueError("Las características mensuales no cubren el calendario común; revisa el notebook 09.")
+        raise ValueError("Las características mensuales no cubren el calendario común; revisa el notebook 04.")
 
     tests, members, compounds = [], [], []
     for scheme, splits in (("walk_forward", build_walk_forward_splits()), ("CPCV", cpcv)):
