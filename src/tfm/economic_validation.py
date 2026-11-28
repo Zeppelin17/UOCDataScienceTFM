@@ -26,6 +26,10 @@ LINEAR_VARIANTS = {"M1": VARIANT, "M2": REGIME_VARIANT, "M3": INTERACTION_VARIAN
 CANDIDATE_LABELS = {v: f"L2_{m}" for m, v in LINEAR_VARIANTS.items()}
 CANDIDATE_LABELS.update({ALL_FEATURES_VARIANT: "Logística · diez variables (CPCV)",
                          MDA_VARIANT: "Logística · Clustered MDA"})
+SPECIFICATION_FIELDS = (
+    "target", "model_parameters", "parameters", "min_history", "correlation_threshold",
+    "correlation", "linkage", "repeats", "seed", "inner_policy", "selection_rule",
+)
 
 
 def sharpe_and_influence(excess: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -207,11 +211,15 @@ def read_candidate_attempts(root: Path) -> pd.DataFrame:
                 variant = row["variant"]
                 label = (row.get("candidate") or row.get("subset_model") or CANDIDATE_LABELS.get(variant)
                          or ("EBM_M1" if path.stem == "ebm_trials" else variant))
+                specification = {key: row[key] for key in SPECIFICATION_FIELDS if key in row}
+                specification["columns"] = sorted(row.get("model_columns", row.get("candidate_columns", [])))
                 records.extend({"variant": variant, "candidate": label, "rule": rule, "source": path.name,
                     "status": row["status"], "attempt": row["attempt"],
-                    "batch_attempt": row.get("batch_attempt"), "chronological": chronological}
+                    "batch_attempt": row.get("batch_attempt"), "chronological": chronological,
+                    "specification": json.dumps(specification, sort_keys=True)}
                     for rule in row["strategies"])
-    columns = ["variant", "candidate", "rule", "source", "status", "attempt", "batch_attempt", "chronological"]
+    columns = ["variant", "candidate", "rule", "source", "status", "attempt", "batch_attempt",
+               "chronological", "specification"]
     return pd.DataFrame(records, columns=columns).drop_duplicates(["variant", "rule", "attempt"], keep="last")
 
 

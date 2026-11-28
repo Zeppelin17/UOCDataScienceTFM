@@ -27,6 +27,7 @@ RESULT_NAME = "development_selection_returns"
 FILTERS = (*[f"L2_{name}" for name in LINEAR_VARIANTS], *REMOVAL_MODELS.values(),
            *BLOCKS, *FOREST_VARIANTS, *BOOSTING_VARIANTS, "EBM_M1")
 REFERENCES = ("original", "bear", "volatility", "buy_and_hold", "cash")
+SELECTION_ALIASES = {ALL_FEATURES_VARIANT: BLOCK_VARIANTS["Con_regimen"]}
 
 
 def load_selection_inputs(root: Path) -> tuple:
@@ -175,7 +176,7 @@ def run_selection_returns(root: Path) -> tuple[pd.DataFrame, dict]:
     return matrix, {"attempt": datetime.now(timezone.utc).isoformat(), "test_interval": TEST_INTERVAL,
         "parameters": inputs[3], "decision_policy": DECISION_POLICY, "candidates": candidates,
         "references": list(REFERENCES), "economic_reference_attempt": reference_attempt,
-        "aliases": {ALL_FEATURES_VARIANT: BLOCK_VARIANTS["Con_regimen"]},
+        "aliases": SELECTION_ALIASES,
         "excluded": {MDA_VARIANT: "selección interna CPCV, sin equivalente cronológico ya definido",
                      "M0": "referencia de frecuencia con cuentas duplicadas de la regla original o el efectivo"},
         "protocol": "docs/series_dsr_pbo.md"}
