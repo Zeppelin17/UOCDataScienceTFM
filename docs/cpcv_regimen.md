@@ -19,7 +19,7 @@ Se utiliza la misma logística L2 C=1 y el mismo etiquetado central. No se busca
 
 ## Datos y particiones
 
-Se requieren características y etiquetas de 07/08 y las dos tablas del 10. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 09, 11–13 ni del walk-forward.
+Se requieren características y etiquetas del 03 y las dos tablas del 10. Se reconstruye la muestra con `load_logistic_inputs`, comprobando que las particiones y sus recuentos corresponden a las entradas actuales. No se leen resultados de 09, 11–13 ni del walk-forward.
 
 Se mantienen seis bloques de 126 meses, quince parejas de validación, purga de un mes y embargo de seis, con el calendario y prioridades ya fijados. Los indicadores, el z-score y la interacción de M3 se construyen causalmente por fecha antes de asignar bloques. No se ajusta su historia con los bloques futuros de entrenamiento. Se reutiliza la convención de historia recortada cero de M3 y se exige que sus valores estén disponibles para toda la muestra común: no se descartan ejemplos para un candidato.
 
@@ -50,7 +50,7 @@ Los resultados se interpretarán junto al walk-forward, conservando los resultad
 
 ## Salidas e historial
 
-`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 16–18 del notebook 14 puede ejecutarse en un kernel nuevo con 07/08/10 preparados; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
+`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 16–18 del notebook 14 puede ejecutarse en un kernel nuevo con las tablas del 03 y del 10 guardadas; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
 
 Se publican cinco tablas con JSON:
 
@@ -68,11 +68,11 @@ Cada candidato se registra antes de ajustarlo en `outputs/experiments/cpcv_regim
 
 Si falla un candidato, se detiene el recorrido, se conserva el fallo y no se devuelve una familia parcial para publicar. Las tablas y JSON mantienen el patrón del proyecto: si falla la celda de publicación, se repite completa. El historial no se elimina al regenerar datos.
 
-Preparar nuevamente 01/07/08 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 09, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
+Preparar nuevamente 01/03 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 09, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
 
 ## Comprobaciones esenciales
 
-Se comprueba la independencia del ajuste respecto a etiquetas reservadas, las cinco apariciones por ejemplo, las columnas de cada candidato y la cobertura del resumen común. La sección CPCV se prueba con tablas sintéticas y sin resultados walk-forward, verificando métricas, historial, persistencia, conservación de referencias e invalidación por 07/08/10. Los controles financieros, de normalización y de fronteras existentes se conservan.
+Se comprueba la independencia del ajuste respecto a etiquetas reservadas, las cinco apariciones por ejemplo, las columnas de cada candidato y la cobertura del resumen común. La sección CPCV se prueba con tablas sintéticas y sin resultados walk-forward, verificando métricas, historial, persistencia, conservación de referencias e invalidación por 03/10. Los controles financieros, de normalización y de fronteras existentes se conservan.
 
 Las referencias metodológicas siguen siendo las de la guía y López de Prado (2018), capítulos 7 y 12. La agregación de probabilidades y el resumen común son decisiones de este TFM. No se necesita una nueva referencia bibliográfica para esta ampliación y no se modifica la memoria automáticamente.
 

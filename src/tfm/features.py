@@ -14,7 +14,7 @@ FEATURE_COLUMNS = [
     "price_volatility_12m", "drawdown_12m", "credit_spread_pp", "credit_spread_change_pp",
     "industry_breadth_12m", "industry_dispersion",
 ]
-# Derivada de M3; no cambia las diez candidatas ni la tabla del notebook 07.
+# Derivada de M3; no cambia las diez candidatas ni la tabla del notebook 03.
 BEAR_VOLATILITY_FEATURE = "bear_volatility_12m"
 REGIME_FAMILIES = {
     "trend_drawdown": ("market_return_24m", "drawdown_12m", "distance_ma_12m", "industry_breadth_12m"),

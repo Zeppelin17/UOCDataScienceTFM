@@ -1,6 +1,6 @@
 # Características mensuales del desarrollo
 
-El notebook `07_caracteristicas.ipynb` construye diez características anteriores a cada resultado mensual. No produce etiquetas ni entrena modelos. Requiere Shiller preparado con el notebook 01; lee las doce industrias de French y Baa/Aaa de FRED mediante los mismos lectores del diagnóstico opcional del 01, sin descargar Yahoo ni utilizar sus cierres.
+La primera sección de `03_caracteristicas_y_etiquetas.ipynb` construye diez características anteriores a cada resultado mensual. Requiere Shiller preparado con el notebook 01; lee las doce industrias de French y Baa/Aaa de FRED mediante los mismos lectores del diagnóstico opcional del 01, sin descargar Yahoo ni utilizar sus cierres.
 
 ## Fechas y unidades
 
@@ -41,9 +41,9 @@ La salida `data/processed/monthly_features.parquet` conserva las 756 filas. Con 
 
 Las columnas `asset`, `target_period`, `decision_period`, `price_source_period`, `context_source_period` y `features_ready` son identificación y control, no entradas del modelo. La lista explícita `FEATURE_COLUMNS` delimita los diez predictores. Los meses y las fuentes se comprueban antes del cálculo. Se rechazan huecos internos, duplicados, valores inválidos e importes desde 1990 en las entradas. La historia previa solo sirve para calcular ventanas.
 
-El JSON acompaña al Parquet con diccionario, fórmulas, unidades, fechas, ausencias y limitaciones. No es configuración de entrada. Volver a preparar Shiller retira la tabla y su resumen: hay que ejecutar el 07 de nuevo. Si se actualizan los originales de contexto, también se debe repetir el 07. Esta ejecución no cambia señales ni simulaciones anteriores.
+El JSON acompaña al Parquet con diccionario, fórmulas, unidades, fechas, ausencias y limitaciones. No es configuración de entrada. Volver a preparar Shiller retira la tabla y su resumen: hay que ejecutar el 03 de nuevo. Si se actualizan los originales de contexto, también se debe repetir el 03. Esta ejecución no cambia señales ni simulaciones anteriores.
 
-No se ha realizado selección por resultados, normalización global, PCA, Clustered MDA o SHAP. Los ajustes que se aprendan de los datos se harán dentro de las particiones de entrenamiento. La tabla tampoco garantiza que una característica resulte útil o aporte información distinta de otras. Las etiquetas y su sensibilidad se construyen en el notebook 08, según `docs/etiquetado.md`. La selección y la validación temporal son incrementos posteriores.
+No se ha realizado selección por resultados, normalización global, PCA, Clustered MDA o SHAP. Los ajustes que se aprendan de los datos se harán dentro de las particiones de entrenamiento. La tabla tampoco garantiza que una característica resulte útil o aporte información distinta de otras. Las etiquetas y su sensibilidad se construyen en el notebook 03, según `docs/etiquetado.md`. La selección y la validación temporal son incrementos posteriores.
 
 ## Fuentes
 

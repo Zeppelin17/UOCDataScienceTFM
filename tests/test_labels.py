@@ -8,11 +8,11 @@ import pytest
 
 from tfm.data import (calculate_signals, prepare_french_data, prepare_return_components,
                       prepare_shiller_data, read_result, save_result)
-from tfm.features import FEATURE_COLUMNS, build_monthly_features
+from tfm.features import FEATURE_COLUMNS
 from tfm.labels import LABEL_TOLERANCE, build_monthly_labels
 from tfm.simulation import simulate_baselines
 from tfm.sources.shiller import XLS_SIGNATURE
-from test_features import inputs as feature_inputs
+from test_diagnostics import fred_csv, industries_zip
 from test_return_components import french_zip
 from test_shiller import workbook
 from test_simulation import inputs
@@ -82,18 +82,23 @@ def test_notebook_persistence_stale_features_and_dependency_invalidations(tmp_pa
                                    for m in pd.period_range("1927-01", "1989-12", freq="M").astype(str)]))
     prepare_shiller_data(tmp_path, file=shiller); calculate_signals(tmp_path)
     prepare_french_data(tmp_path, file=french); prepare_return_components(tmp_path)
-    features = build_monthly_features(*feature_inputs())
-    report = {"feature_columns": FEATURE_COLUMNS}
-    save_result(tmp_path, "monthly_features", features, report)
+    context = tmp_path / "data/raw/diagnosis"
+    context.mkdir(parents=True)
+    (context / "12_industries.zip").write_bytes(industries_zip())
+    for name in ("BAA", "AAA"):
+        (context / f"{name.lower()}.csv").write_bytes(fred_csv(name))
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("tfm.sources.shiller.urlopen", lambda *a, **k: pytest.fail("No debe descargar"))
     monkeypatch.setattr("tfm.sources.french.urlopen", lambda *a, **k: pytest.fail("No debe descargar"))
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/08_etiquetas.ipynb").read_text())
+    monkeypatch.setattr("tfm.diagnostics.urlopen", lambda *a, **k: pytest.fail("No debe descargar"))
+    monkeypatch.setattr("tfm.diagnostics.fetch_prices", lambda *a, **k: pytest.fail("No debe descargar"))
+    path_notebook = Path(__file__).parents[1] / "notebooks/03_caracteristicas_y_etiquetas.ipynb"
+    notebook = json.loads(path_notebook.read_text())
     namespace = {}
     for cell in notebook["cells"]:
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "08_etiquetas.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), path_notebook.name, "exec"), namespace)
     path = tmp_path / "data/processed/labelled_signals.parquet"
     dataset = pd.read_parquet(path)
     info = json.loads(path.with_suffix(".json").read_text())
@@ -102,10 +107,12 @@ def test_notebook_persistence_stale_features_and_dependency_invalidations(tmp_pa
     assert dataset.features_ready.sum() == 1498
     assert info["feature_columns"] == FEATURE_COLUMNS and len(info["definitions"]) == 2
     assert all(row["training_examples"] == 0 for row in info["strategies"])
+    features, report = read_result(tmp_path, "monthly_features")
+    assert len(features) == 756 and report["complete_rows"] == 749
     feature_path = tmp_path / "data/processed/monthly_features.parquet"
     good = feature_path.read_bytes()
     features.rename(columns={"market_return_24m": "distance_ma_3m"}).to_parquet(feature_path, index=False)
-    with pytest.raises(ValueError, match="notebook 07"):
+    with pytest.raises(ValueError, match="notebook 03"):
         read_result(tmp_path, "monthly_features")
     feature_path.write_bytes(good)
     saved = {p: p.read_bytes() for p in (path, path.with_suffix(".json"))}

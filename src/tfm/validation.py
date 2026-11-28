@@ -98,29 +98,29 @@ def prepare_validation_samples(features: pd.DataFrame, labels: pd.DataFrame, *,
     if (not required <= set(labels) or len(labels) != 2 * len(months)
             or set(labels.strategy) != set(RULES) or not labels.asset.eq(INSTRUMENT).all()
             or not labels.label_end_period.equals(labels.target_period)):
-        raise ValueError("Se requieren etiquetas de horizonte mensual dentro de 1927–1989; ejecuta el notebook 08.")
+        raise ValueError("Se requieren etiquetas de horizonte mensual dentro de 1927–1989; ejecuta el notebook 03.")
     for name in ("has_signal", "features_ready", "training_ready"):
         if not pd.api.types.is_bool_dtype(labels[name]) or labels[name].isna().any():
-            raise ValueError("Marcas de disponibilidad inválidas; ejecuta el notebook 08.")
+            raise ValueError("Marcas de disponibilidad inválidas; ejecuta el notebook 03.")
     if not labels.training_ready.equals(labels.features_ready & labels.has_signal):
-        raise ValueError("La muestra de etiquetas no corresponde a sus señales; ejecuta el notebook 08.")
+        raise ValueError("La muestra de etiquetas no corresponde a sus señales; ejecuta el notebook 03.")
     for name in ("label", "label_no_transaction_cost"):
         if (not pd.api.types.is_numeric_dtype(labels[name]) or pd.api.types.is_bool_dtype(labels[name])
                 or not labels[name].isna().equals(~labels.has_signal)
                 or not labels.loc[labels.has_signal, name].isin([0, 1]).all()):
-            raise ValueError("Una señal activa necesita etiqueta binaria y efectivo etiqueta ausente; ejecuta el notebook 08.")
+            raise ValueError("Una señal activa necesita etiqueta binaria y efectivo etiqueta ausente; ejecuta el notebook 03.")
     for rule in RULES:
         rows = labels.loc[labels.strategy.eq(rule)]
         if (rows.target_period.tolist() != months.astype(str).tolist()
                 or rows.decision_period.tolist() != (months - 1).astype(str).tolist()):
-            raise ValueError("Fechas de etiquetas ausentes, duplicadas o desalineadas; ejecuta el notebook 08.")
+            raise ValueError("Fechas de etiquetas ausentes, duplicadas o desalineadas; ejecuta el notebook 03.")
         try:
             pd.testing.assert_frame_equal(rows[FEATURE_COLUMNS].reset_index(drop=True),
                                           features[FEATURE_COLUMNS].reset_index(drop=True), check_exact=True)
             pd.testing.assert_series_equal(rows.features_ready.reset_index(drop=True),
                                            features[FEATURE_COLUMNS].notna().all(axis=1).reset_index(drop=True), check_names=False)
         except AssertionError as exc:
-            raise ValueError("Características y etiquetas no coinciden; ejecuta 07 → 08.") from exc
+            raise ValueError("Características y etiquetas no coinciden; ejecuta el notebook 03.") from exc
     transformed = transformed.rename(columns={"screening_ready": "causal_features_ready"})
     keep = ["asset", "target_period", "decision_period", "price_source_period", "context_source_period",
             "causal_features_ready", "exclusion_reason", *MODEL_COLUMNS]

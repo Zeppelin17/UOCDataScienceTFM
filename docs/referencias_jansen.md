@@ -1,6 +1,6 @@
 # Referencias de Jansen para los próximos incrementos
 
-Revisión: 7 de noviembre de 2026. Estado: fuentes consultadas y usos previstos. El notebook 08 aplica la idea de horizonte fijo y señal más resultado futuro mediante implementación propia; no se ha copiado código del repositorio. El notebook 11 utiliza también el ejemplo de logística como apoyo para organizar probabilidades y métricas, con CPCV propio en lugar de su walk-forward.
+Revisión: 7 de noviembre de 2026. Estado: fuentes consultadas y usos previstos. El notebook 03 aplica la idea de horizonte fijo y señal más resultado futuro mediante implementación propia; no se ha copiado código del repositorio. El notebook 11 utiliza también el ejemplo de logística como apoyo para organizar probabilidades y métricas, con CPCV propio en lugar de su walk-forward.
 
 Repositorio de la tercera edición: https://github.com/stefan-jansen/machine-learning-for-trading
 
@@ -33,7 +33,7 @@ El CSV del S&P 500 incluido comienza en enero de 1980, la descarga macro consult
 
 Se trabajará con horizonte fijo de un mes. No se utilizarán barreras de beneficio o pérdida intramensuales: con esa frecuencia y horizonte no se observan puntos intermedios antes del vencimiento, y los promedios no reconstruyen la trayectoria del mes. El meta-modelo seguirá aceptando o rechazando la dirección de la regla original.
 
-El criterio central y la sensibilidad están definidos en `docs/etiquetado.md` e implementados en el notebook 08. Se compara la operación aislada neta frente al efectivo; la sensibilidad elimina solo la negociación de la etiqueta. Los costes de una operación aislada no coinciden necesariamente con los de una estrategia que conserva posiciones. El cribado está implementado en el notebook 09 y `src/tfm/screening.py`, siguiendo [hipotesis_y_cribado.md](hipotesis_y_cribado.md), que conserva las hipótesis iniciales y documenta las revisiones posteriores del criterio de significación. Se aprovecha la organización de Jansen, no su IC transversal ni su permutación entre activos. OLS/Newey–West, BH y las sombras mensuales son implementaciones propias con las referencias metodológicas indicadas en el protocolo.
+El criterio central y la sensibilidad están definidos en `docs/etiquetado.md` e implementados en el notebook 03. Se compara la operación aislada neta frente al efectivo; la sensibilidad elimina solo la negociación de la etiqueta. Los costes de una operación aislada no coinciden necesariamente con los de una estrategia que conserva posiciones. El cribado está implementado en el notebook 09 y `src/tfm/screening.py`, siguiendo [hipotesis_y_cribado.md](hipotesis_y_cribado.md), que conserva las hipótesis iniciales y documenta las revisiones posteriores del criterio de significación. Se aprovecha la organización de Jansen, no su IC transversal ni su permutación entre activos. OLS/Newey–West, BH y las sombras mensuales son implementaciones propias con las referencias metodológicas indicadas en el protocolo.
 
 ## Uso en la memoria y bibliografía
 

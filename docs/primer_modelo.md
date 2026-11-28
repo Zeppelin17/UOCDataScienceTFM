@@ -6,9 +6,9 @@ Diseño fijado el 14 de noviembre de 2026, antes de entrenar este experimento. E
 
 ¿Las diez características ayudan a distinguir qué señales mensuales superan al efectivo, mejor que conocer únicamente la proporción de éxitos del entrenamiento?
 
-Se ajusta un modelo por regla y partición: momentum y reversión, quince particiones CPCV cada una. Las entradas son las tablas 07/08 y las particiones guardadas por el 10. Se reconstruyen las diez transformaciones causales fijas, sin leer resultados del 09, seleccionar sus asociaciones significativas o volver a ajustar un escalador con todo el desarrollo. Se conservan purga de un mes y embargo de seis. Antes del entrenamiento se compara el resumen de particiones guardado con el calculado sobre las entradas actuales; si difiere, se requiere repetir el 10.
+Se ajusta un modelo por regla y partición: momentum y reversión, quince particiones CPCV cada una. Las entradas son las tablas 03 y las particiones guardadas por el 10. Se reconstruyen las diez transformaciones causales fijas, sin leer resultados del 09, seleccionar sus asociaciones significativas o volver a ajustar un escalador con todo el desarrollo. Se conservan purga de un mes y embargo de seis. Antes del entrenamiento se compara el resumen de particiones guardado con el calculado sobre las entradas actuales; si difiere, se requiere repetir el 10.
 
-La variable objetivo es `label` del 08: operación aislada neta de costes, dividendos y préstamo frente a RF. La alternativa sin negociación no se entrena aquí. Solo entran los meses con señal activa, etiqueta binaria y las diez características transformadas disponibles. Las fechas, los resultados realizados y las marcas de control no son predictores. Ningún importe desde 1990 se consulta.
+La variable objetivo es `label` del 03: operación aislada neta de costes, dividendos y préstamo frente a RF. La alternativa sin negociación no se entrena aquí. Solo entran los meses con señal activa, etiqueta binaria y las diez características transformadas disponibles. Las fechas, los resultados realizados y las marcas de control no son predictores. Ningún importe desde 1990 se consulta.
 
 ## Modelo fijo y referencia
 
@@ -56,7 +56,7 @@ Se guardan cuatro Parquet con sus JSON en `data/processed/`:
 
 Antes del primer ajuste se añade un evento a `outputs/experiments/logistic_trials.jsonl`. Al terminar se añade su resultado, o el error si falla. Es un historial científico mínimo con la variante, las reglas, las entradas previstas, los costes, la versión de la biblioteca y las métricas agregadas, separado de las tablas reemplazables. No contiene firmas de archivos ni un gestor de ejecuciones. Repetir la misma variante registra otro intento, no otra configuración candidata. Las quince particiones tampoco se cuentan como quince variantes; DSR/PBO requerirán más adelante los ensayos y retornos correspondientes, con sus propios supuestos.
 
-Regenerar entradas de 01, 07 u 08, o guardar las particiones del 10, retira las cuatro tablas del 11. Repetir el 09 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
+Regenerar entradas de 01 o 03, o guardar las particiones del 10, retira las cuatro tablas del 11. Repetir el 09 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
 
 ## Comprobaciones esenciales
 

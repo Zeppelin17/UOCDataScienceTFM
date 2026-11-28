@@ -43,7 +43,7 @@ def transform_feature_series(series: pd.Series, *, min_history: int = MIN_HISTOR
         raise ValueError(f"Característica no numérica o no finita: {name}")
     valid = series.notna().to_numpy()
     if not valid.any() or not valid[np.flatnonzero(valid)[0]:].all():
-        raise ValueError(f"Sin datos o con huecos interiores en {name}; revisa el notebook 07.")
+        raise ValueError(f"Sin datos o con huecos interiores en {name}; revisa el notebook 03.")
     values = series.to_numpy(dtype=float, na_value=np.nan)
     z = np.full(len(values), np.nan)
     terciles = pd.array([pd.NA] * len(values), dtype="Int8")
@@ -85,7 +85,7 @@ def transform_features(features: pd.DataFrame, *, min_history: int = MIN_HISTORY
             or features.price_source_period.tolist() != (months - 1).astype(str).tolist()
             or features.context_source_period.tolist() != (months - 2).astype(str).tolist()
             or not features.asset.eq(INSTRUMENT).all()):
-        raise ValueError("Se requieren características alineadas con el calendario de desarrollo; ejecuta el notebook 07.")
+        raise ValueError("Se requieren características alineadas con el calendario de desarrollo; ejecuta el notebook 03.")
     result = features[["asset", "target_period", "decision_period", "price_source_period",
                        "context_source_period"]].reset_index(drop=True).copy()
     reasons = [[] for _ in months]

@@ -10,7 +10,7 @@ La guía 1.B pide AUC aproximadamente a partir de 0,54, log-loss inferior al ing
 
 ## Qué se desplaza
 
-Se reconstruyen las diez características transformadas con las fórmulas causales fijas de 07/10, sin leer resultados del cribado 09. La rotación utiliza los 713 meses consecutivos con las diez transformaciones disponibles, de agosto de 1930 a diciembre de 1989. Se desplazan juntas las diez columnas, con el mismo desplazamiento para ambas reglas. Se conserva su relación contemporánea y el orden interno salvo el empalme circular. No se vuelve a estimar la transformación sobre la serie desplazada.
+Se reconstruyen las diez características transformadas con las fórmulas causales documentadas junto a los calendarios del 10, sobre las variables del 03, sin leer resultados del cribado 09. La rotación utiliza los 713 meses consecutivos con las diez transformaciones disponibles, de agosto de 1930 a diciembre de 1989. Se desplazan juntas las diez columnas, con el mismo desplazamiento para ambas reglas. Se conserva su relación contemporánea y el orden interno salvo el empalme circular. No se vuelve a estimar la transformación sobre la serie desplazada.
 
 Las fechas de decisión y objetivo, las etiquetas, las señales, las marcas de disponibilidad y las particiones permanecen en sus posiciones originales. Los meses previos de calentamiento tampoco se convierten en ejemplos. La selección de meses con operación se aplica después de desplazar sobre el calendario completo; desplazar solo los 442 ejemplos de momentum comprimiría los meses en efectivo. Los ejemplos de validación siguen siendo los 442 de momentum y los 710 de reversión, con cinco predicciones cada uno.
 

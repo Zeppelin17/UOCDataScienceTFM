@@ -353,25 +353,25 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if (summary.get("status") != "passed" or summary.get("feature_columns") != FEATURE_COLUMNS
                 or not required <= set(table) or len(table) != 2 * len(months)
                 or set(table.strategy) != set(rules) or not table.asset.eq(INSTRUMENT).all()):
-            raise ValueError("Faltan etiquetas válidas; ejecuta el notebook 08.")
+            raise ValueError("Faltan etiquetas válidas; ejecuta el notebook 03.")
         validate_parameters(summary.get("parameters"))
         for column in ("has_signal", "features_ready", "training_ready"):
             if not pd.api.types.is_bool_dtype(table[column]) or table[column].isna().any():
-                raise ValueError("Marcas de etiquetas inválidas; ejecuta el notebook 08.")
+                raise ValueError("Marcas de etiquetas inválidas; ejecuta el notebook 03.")
         if not table.training_ready.equals(table.features_ready & table.has_signal):
-            raise ValueError("Muestra de etiquetas inválida; ejecuta el notebook 08.")
+            raise ValueError("Muestra de etiquetas inválida; ejecuta el notebook 03.")
         for rule in rules:
             rows = table.loc[table.strategy.eq(rule)]
             if (rows.target_period.tolist() != months.astype(str).tolist()
                     or rows.decision_period.tolist() != (months - 1).astype(str).tolist()):
-                raise ValueError("Calendario de etiquetas inválido; ejecuta el notebook 08.")
+                raise ValueError("Calendario de etiquetas inválido; ejecuta el notebook 03.")
         for column in ("label", "label_no_transaction_cost"):
             if (not table[column].isna().equals(~table.has_signal)
                     or not table.loc[table.has_signal, column].isin([0, 1]).all()):
-                raise ValueError("Etiquetas inválidas; ejecuta el notebook 08.")
+                raise ValueError("Etiquetas inválidas; ejecuta el notebook 03.")
         if (not pd.api.types.is_numeric_dtype(table.excess_return)
                 or not table.excess_return.map(math.isfinite).all()):
-            raise ValueError("Resultados de etiquetado inválidos; ejecuta el notebook 08.")
+            raise ValueError("Resultados de etiquetado inválidos; ejecuta el notebook 03.")
         return table, summary
     if name == "monthly_features":
         table, summary = _read_table(root, name)
@@ -387,7 +387,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                 or not table.asset.eq(INSTRUMENT).all()
                 or not pd.api.types.is_bool_dtype(table.features_ready)
                 or not table.features_ready.equals(table[FEATURE_COLUMNS].notna().all(axis=1))):
-            raise ValueError("Las características no corresponden al diseño actual; ejecuta de nuevo el notebook 07.")
+            raise ValueError("Las características no corresponden al diseño actual; ejecuta de nuevo el notebook 03.")
         for column in FEATURE_COLUMNS:
             values = table[column]
             first = values.first_valid_index()
@@ -395,7 +395,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                     or first is None or values.loc[first:].isna().any()
                     or (column != "industry_breadth_12m" and values.isna().any())
                     or not values.dropna().map(math.isfinite).all()):
-                raise ValueError("Características inválidas; ejecuta de nuevo el notebook 07.")
+                raise ValueError("Características inválidas; ejecuta de nuevo el notebook 03.")
         return table, summary
     if name == "simple_comparisons":
         read_result(root, "monthly_return_components")
@@ -602,9 +602,9 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in SCREENING_RESULTS:
             raise ValueError("Falta el cribado con 120 meses; ejecuta el notebook 09.") from exc
         if name == "labelled_signals":
-            raise ValueError("Faltan las etiquetas; ejecuta primero el notebook 08.") from exc
+            raise ValueError("Faltan las etiquetas; ejecuta primero el notebook 03.") from exc
         if name == "monthly_features":
-            raise ValueError("Faltan las características; ejecuta primero el notebook 07.") from exc
+            raise ValueError("Faltan las características; ejecuta primero el notebook 03.") from exc
         raise ValueError(f"Falta {name}; ejecuta su notebook de preparación.") from exc
     if not isinstance(summary, dict) or summary.get("rows") != len(table):
         raise ValueError("La tabla y su resumen no coinciden; vuelve a ejecutar su notebook.")

@@ -37,7 +37,7 @@ La motivación de estados de mercado se apoya en Cooper, Gutierrez y Hameed (200
 
 ## 3. Qué retorno usará el cribado
 
-Para cada regla se calculará la serie **sin filtrar, con posiciones conservadas entre meses**, mediante el simulador existente y los supuestos centrales visibles en el notebook 08. Se simulará el calendario completo antes de seleccionar fechas, para no reiniciar cuentas por tercil o subperiodo.
+Para cada regla se calculará la serie **sin filtrar, con posiciones conservadas entre meses**, mediante el simulador existente y los supuestos centrales visibles en el notebook 03. Se simulará el calendario completo antes de seleccionar fechas, para no reiniciar cuentas por tercil o subperiodo.
 
 La respuesta será el exceso mensual neto frente al efectivo:
 
@@ -45,7 +45,7 @@ La respuesta será el exceso mensual neto frente al efectivo:
 
 El ajuste será `r_anomalia[t] = a + b · z_caracteristica[t] + error[t]`. La característica de esa fila solo contiene información anterior al resultado. Se conserva la respuesta mensual sin dividirla por una volatilidad estimada, siguiendo la ecuación específica de cribado de 1.B; no se incorpora en este paso un segundo objetivo EWMA de la receta general de la guía.
 
-Este retorno no es `excess_return` del etiquetado aislado ni una etiqueta binaria. Para los modelos se mantendrán las etiquetas del 08 y sus meses con señal. El cribado central, en cambio, conserva también los meses de efectivo: describe la regla completa. Se informará de la frecuencia de señales por régimen, ya que una asociación puede deberse a que la regla opera más y no a que acierte más cuando opera. Los costes de salida pueden aparecer en un mes sin nueva exposición.
+Este retorno no es `excess_return` del etiquetado aislado ni una etiqueta binaria. Para los modelos se mantendrán las etiquetas del 03 y sus meses con señal. El cribado central, en cambio, conserva también los meses de efectivo: describe la regla completa. Se informará de la frecuencia de señales por régimen, ya que una asociación puede deberse a que la regla opera más y no a que acierte más cuando opera. Los costes de salida pueden aparecer en un mes sin nueva exposición.
 
 ## 4. Preparación y muestra común
 
@@ -88,7 +88,7 @@ No se retocarán reglas, ventanas, signos, cortes o costes para obtener respaldo
 
 ## 7. Implementación y salidas
 
-El notebook `09_cribado_regimen.ipynb` requiere **01 → 07 → 08**. Muestra estas decisiones, construye la respuesta y las transformaciones y produce los veinte contrastes, terciles, estabilidad y sombras. Los cálculos reutilizables están en `src/tfm/screening.py`, sin CLI ni configuraciones. Las pruebas esenciales revisan alineación y causalidad, HAC con una referencia exacta, BH con valores conocidos y el límite estricto de BH, el rechazo de familias de sombras incompletas y el recorrido persistido del notebook sin red.
+El notebook `09_cribado_regimen.ipynb` requiere **01 → 03**. Muestra estas decisiones, construye la respuesta y las transformaciones y produce los veinte contrastes, terciles, estabilidad y sombras. Los cálculos reutilizables están en `src/tfm/screening.py`, sin CLI ni configuraciones. Las pruebas esenciales revisan alineación y causalidad, HAC con una referencia exacta, BH con valores conocidos y el límite estricto de BH, el rechazo de familias de sombras incompletas y el recorrido persistido del notebook sin red.
 
 La última celda guarda cinco tablas Parquet con sus JSON en `data/processed/`: `screening_monthly` (1512 filas de calendario y sus marcas de disponibilidad), `screening_tests` (20 contrastes), `screening_terciles` (60 grupos, incluidos los vacíos), `screening_stability` (80 combinaciones) y `screening_shadows` (todos los desplazamientos admisibles). Cada informe conserva las exclusiones, parámetros y limitaciones, sin convertirlos en configuración de entrada. Se guardan todas las pruebas, incluidas las no favorables. Cada sombra requiere las veinte regresiones estimables con estadísticos finitos. Si alguna queda incompleta, se conserva su fila y el número estimable, pero su máximo queda ausente. No se sustituye por cero ni se calcula el percentil excluyendo desplazamientos: toda la comparación con sombras se marca no disponible. BH y los contrastes reales se conservan. Las tablas se publican por separado; si falla la celda de guardado, debe repetirse antes de usar sus salidas. No es un registro de estrategias ganadoras ni una estimación de habilidad fuera de muestra. Regenerar cualquiera de sus entradas retira las cinco tablas y sus informes; no cambia las simulaciones anteriores. Al comenzar a evaluar modelos se añadirá el registro sencillo de variantes y retornos fuera de muestra que requiere la guía.
 

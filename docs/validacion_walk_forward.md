@@ -34,7 +34,7 @@ Se implementan tres retiradas individuales de M2: sin volatilidad, sin retorno d
 
 Cada mes del desarrollo tiene un papel en cada partición: `train`, `purge`, `validation` o `future`. Solo después se filtra por `sample_usable`. Esta marca conserva la disponibilidad de las diez características y el mismo calentamiento de los experimentos anteriores, aunque M1 solo utilice dos columnas. Así se fija una muestra común para futuras comparaciones sin ampliar cada variante con los meses que más le convengan.
 
-No se exige ejecutar 09–13. El 14 reconstruye los ejemplos de 07/08 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 11: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
+No se exige ejecutar 09–13. El 14 reconstruye los ejemplos de 03 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 11: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
 
 ## Probabilidades, métricas y disponibilidad
 
@@ -44,7 +44,7 @@ Cada ejemplo probado recibe una única predicción de cada método. Las métrica
 
 Se conservan las métricas de los cuarenta años para ambas reglas y ambos modelos, aunque un año esté vacío. Con una única clase, la log-loss sigue siendo calculable y AUC queda ausente con `auc_status=single_class`. Sin ejemplos, ambas métricas quedan ausentes. Si falta alguna predicción, no se elimina ese mes para calcular un resultado favorable: la métrica correspondiente queda no disponible. Si el entrenamiento no contiene ambas clases, M1 queda no estimable; M0 conserva su frecuencia cuando exista entrenamiento. Una falta de convergencia detiene y registra el intento, sin cambiar parámetros.
 
-Este primer bloque no aplica un umbral de aceptación, construye posiciones ni calcula Sharpe. Las etiquetas siguen siendo las operaciones aisladas netas frente a RF del 08; no se capitalizan como una cuenta continua. Tampoco se declara superada una puerta de capacidad predictiva por una AUC aislada. El estado de M0/M1 conserva `pending_regime_comparisons_shadows_and_economic_evaluation` como alcance de su referencia inicial; los apartados posteriores documentan los incrementos siguientes.
+Este primer bloque no aplica un umbral de aceptación, construye posiciones ni calcula Sharpe. Las etiquetas siguen siendo las operaciones aisladas netas frente a RF del 03; no se capitalizan como una cuenta continua. Tampoco se declara superada una puerta de capacidad predictiva por una AUC aislada. El estado de M0/M1 conserva `pending_regime_comparisons_shadows_and_economic_evaluation` como alcance de su referencia inicial; los apartados posteriores documentan los incrementos siguientes.
 
 ## Contrastes posteriores ya previstos
 
@@ -72,7 +72,7 @@ La [estructura de entrega](estructura_notebooks.md) integrará este recorrido en
 
 Antes de ajustar se registra el intento en `outputs/experiments/walk_forward_trials.jsonl`, con listas de columnas, parámetros, calendario y guía. Se conserva terminación, métricas o fallo. M1 cuenta como una configuración por regla, no como cuarenta; M0 es su referencia. Una repetición idéntica es otro intento de la misma variante. Los historiales anteriores no se modifican.
 
-Recalcular entradas de 01, 07 u 08 retira estas cinco tablas; recalcular 09–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
+Recalcular entradas de 01 o 03 retira estas cinco tablas; recalcular 09–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
 
 ## Ampliación M2: comparación directa del bloque de régimen
 
@@ -93,7 +93,7 @@ Se guardan cuatro tablas adicionales con JSON:
 | `walk_forward_regime_coefficients` | Intercepto y cinco coeficientes de cada año y regla, con estado del ajuste. |
 | `walk_forward_regime_comparison` | Diferencias M2–M1 de AUC y M1–M2 de log-loss, con disponibilidad y mejora anual. |
 
-Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/07/08 retiran ambas familias; repetir 09–13 no las invalida. El historial permanece.
+Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; repetir 09–13 no las invalida. El historial permanece.
 
 El estado de M2 es `pending_matched_cpcv_regime_shadows_and_economic_evaluation`. La robustez CPCV equivalente, las sombras específicas, selección interna, interpretación y utilidad económica siguen pendientes. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
 
@@ -222,7 +222,7 @@ Las secciones 23–25 del 14 ajustan el [bosque de complejidad acotada](random_f
 
 ## Referencia M0/M1 con 120 meses
 
-Se reproducen M0 y M1 antes de evaluar candidatos con régimen. M0 usa la proporción de etiquetas positivas en el entrenamiento de cada regla y partición. M1 conserva el retorno previo de un mes y el momentum 12–1, con la misma logística L2, `C=1`, solver `lbfgs`, intercepto y pesos uniformes. Se usan las etiquetas centrales de 08 y los 120 meses de historia de las características. La disponibilidad común se calcula con las diez variables y se aplica a ambos modelos.
+Se reproducen M0 y M1 antes de evaluar candidatos con régimen. M0 usa la proporción de etiquetas positivas en el entrenamiento de cada regla y partición. M1 conserva el retorno previo de un mes y el momentum 12–1, con la misma logística L2, `C=1`, solver `lbfgs`, intercepto y pesos uniformes. Se usan las etiquetas centrales del 03 y los 120 meses de historia de las características. La disponibilidad común se calcula con las diez variables y se aplica a ambos modelos.
 
 - **Walk-forward.** Las pruebas siguen siendo de 1950 a 1989. Cada modelo ajusta con pasado disponible, separa un mes de purga antes del año de prueba y conserva sus coeficientes durante ese año. El resumen reúne una predicción por señal probada.
 - **CPCV.** Se comprueba que las dos tablas del notebook 10 son coherentes con la muestra preparada. Se usan las 15 parejas del calendario de agosto de 1937 a diciembre de 1989, con un mes de purga y seis de embargo. Los resúmenes promedian las cinco predicciones por señal y calculan una vez las métricas sobre todas las fechas y sobre 1950–1989. Al restringir fechas se conservan las mismas probabilidades CPCV y su información de entrenamiento. [Calendario CPCV](plan_validacion_temporal.md#11-calendario-con-120-meses-de-calentamiento)
