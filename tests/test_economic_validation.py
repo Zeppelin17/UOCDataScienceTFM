@@ -118,8 +118,9 @@ def test_notebook_reads_capital_gaps_in_a_clean_kernel(tmp_path, monkeypatch):
         monthly_gap = np.log1p(candidate_returns) - np.log1p(.001 * index)
         expected = np.cumsum(monthly_gap)
         np.testing.assert_allclose(namespace["brechas_capital"][name], expected)
-        np.testing.assert_allclose(namespace["ax"].lines[index - 1].get_ydata(), np.r_[0, expected])
-        assert namespace["aporte_1987"][name] == pytest.approx(monthly_gap[episode].sum())
+        np.testing.assert_allclose(namespace["fig"].axes[0].lines[index - 1].get_ydata(), np.r_[0, expected])
+        contribution = namespace["desglose_brecha"]["Octubre y noviembre de 1987"].iloc[index - 1]
+        assert contribution == pytest.approx(monthly_gap[episode].sum())
     plt.close(namespace["fig"])
     assert {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()} == before
 

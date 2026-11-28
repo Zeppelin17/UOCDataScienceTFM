@@ -37,6 +37,8 @@ El bloque inicial de compuestos del 14 usa las tablas guardadas por 09 y 10. Rep
 
 El bloque de M2 del 14 usa la referencia de 120 meses y los compuestos ya guardados. Ajusta la misma logística con las familias admitidas, reutiliza M1 donde ninguna esté disponible y compara ambos modelos sobre las mismas señales. Guarda `regime_120_m2_*`. [Comparación M1–M2](../docs/validacion_walk_forward.md#m2-con-compuestos-de-régimen)
 
+El bloque de cuentas de M1 del 14 usa la referencia cronológica de 120 meses ya guardada. Compara las cuentas netas de 1950–1989 para momentum y reversión y mide qué parte de la ventaja de momentum se acumuló en octubre y noviembre de 1987. Guarda tres tablas `walk_forward_120_economic_*`. [Método y resultados](../docs/contraste_economico.md#m1-con-120-meses-de-historia)
+
 El diagnóstico `00_diagnostico_fuentes.ipynb` funciona por separado. Revisa Shiller, doce industrias de French, Baa/Aaa de FRED y diarios de Yahoo `^GSPC`. Compara medias y cierres sobre una muestra común; los resultados brutos allí no incluyen RF, dividendos o costes. Reutiliza originales y guarda sus tablas en `outputs/diagnosis/` al ejecutar la última celda. No sustituye las tablas de 01–06.
 
 ## Guardado y reproducción

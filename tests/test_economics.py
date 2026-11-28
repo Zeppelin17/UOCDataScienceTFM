@@ -8,10 +8,11 @@ import pandas as pd
 import pytest
 
 from tfm.data import read_result, save_result
-from tfm.economics import (MODEL_PROBABILITIES, RESULT_NAMES, build_economic_decisions,
-                           evaluate_economics, load_economic_inputs, run_economics)
+from tfm.economics import (MODEL_PROBABILITIES, REFERENCE_ECONOMIC_RESULTS, RESULT_NAMES, build_economic_decisions,
+                           evaluate_economics, load_economic_inputs, run_economics, run_reference_economics)
+from tfm.regime_reference import REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
 from tfm.sources.shiller import INSTRUMENT
-from tfm.walk_forward import M3_COLUMNS, INTERACTION_RESULTS, INTERACTION_VARIANT, REGIME_VARIANT
+from tfm.walk_forward import M3_COLUMNS, SIGNAL_COLUMNS, INTERACTION_RESULTS, INTERACTION_VARIANT, REGIME_VARIANT
 from tfm.logistic import MODEL_PARAMETERS
 
 
@@ -158,3 +159,57 @@ def test_m3_lineage_and_inherited_probabilities_checked_before_economics(tmp_pat
     sources[INTERACTION_RESULTS[0]].loc[0, "probability_logistic"] = .9
     with pytest.raises(ValueError, match="no coincide"):
         load_economic_inputs(tmp_path)
+
+
+def test_reference_economics_notebook_uses_only_m1_and_keeps_the_same_benchmarks(tmp_path, monkeypatch):
+    pytest.importorskip("IPython")
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    monthly, signals, components, predictions, parameters, _ = economic_inputs()
+    old, _ = evaluate_economics(monthly, signals, components, predictions, parameters)
+    reference = {"variant": REFERENCE_VARIANT, "min_history": 120, "test_interval": ["1950-01", "1989-12"],
+                 "model_columns": SIGNAL_COLUMNS, "model_parameters": MODEL_PARAMETERS, "target": "label",
+                 "parameters": parameters, "experiment_status": "completed", "attempt": "ref-120",
+                 "guide_version": "2026-11-28"}
+    reference_name = WALK_FORWARD_RESULT_NAMES[1]
+    reference_predictions = predictions.drop(columns=["probability_regime", "probability_interaction"])
+    inputs = {reference_name: (reference_predictions, reference),
+              "labelled_signals": (pd.DataFrame(), {"parameters": parameters}),
+              "shiller_signals": (signals, {}), "monthly_return_components": (components, {})}
+    monkeypatch.setattr("tfm.data.read_result", lambda root, name: inputs[name])
+    monkeypatch.setattr("tfm.data.load_monthly", lambda root: monthly)
+    monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
+    monkeypatch.setattr(plt, "show", lambda: None)
+    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    cell, = [c for c in notebook["cells"] if c["cell_type"] == "code"
+             and "economics-120" in c["metadata"].get("tags", [])]
+    assert cell["execution_count"] is None and not cell["outputs"]
+    namespace = {}
+    exec(compile("".join(cell["source"]), "14:economics-120", "exec"), namespace)
+    plt.close("all")
+
+    decisions, simulations, metrics = REFERENCE_ECONOMIC_RESULTS
+    saved, info = read_result(tmp_path, decisions)
+    assert saved.model.unique().tolist() == ["M1"]
+    assert info["reference_attempt"] == "ref-120"
+    assert saved.loc[saved.probability.eq(.5), "filtered_signal"].eq(0).all()
+    accounts, _ = read_result(tmp_path, simulations)
+    old_accounts = old[RESULT_NAMES[1]]
+    expected = old_accounts.loc[old_accounts.strategy.isin(accounts.strategy)].reset_index(drop=True)
+    pd.testing.assert_frame_equal(accounts, expected, check_exact=True)
+    assert len(read_result(tmp_path, metrics)[0]) == 10
+    assert namespace["brechas_120"].shape == (480, 3)
+    assert not (tmp_path/"outputs/experiments").exists()
+
+    reference["min_history"] = 36
+    with pytest.raises(ValueError, match="120 meses"):
+        run_reference_economics(tmp_path)
+    reference["min_history"] = 120
+    save_result(tmp_path, RESULT_NAMES[1], old_accounts, {})
+    save_result(tmp_path, reference_name, reference_predictions, reference)
+    for name in REFERENCE_ECONOMIC_RESULTS:
+        with pytest.raises(ValueError, match="cuentas de M1"):
+            read_result(tmp_path, name)
+    assert (tmp_path/"data/processed"/f"{RESULT_NAMES[1]}.parquet").is_file()

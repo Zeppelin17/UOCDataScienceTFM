@@ -8,11 +8,12 @@ import numpy as np
 import pandas as pd
 
 from tfm.logistic import MODEL_PARAMETERS
-from tfm.screening import RULES
+from tfm.regime_reference import REFERENCE_VARIANT, TEST_INTERVAL, WALK_FORWARD_RESULT_NAMES
+from tfm.screening import REGIME_MIN_HISTORY, RULES
 from tfm.simulation import simulate_baselines, summarize_baselines
 from tfm.volatility import simulate_simple_comparison
 from tfm.validation import PURGE_MONTHS
-from tfm.walk_forward import (FIRST_TEST_YEAR, LAST_TEST_YEAR, M3_COLUMNS, INTERACTION_VARIANT,
+from tfm.walk_forward import (FIRST_TEST_YEAR, LAST_TEST_YEAR, M3_COLUMNS, SIGNAL_COLUMNS, INTERACTION_VARIANT,
     REGIME_VARIANT, INTERACTION_RESULTS, load_walk_forward_inputs,
     load_walk_forward_regime_reference, summarize_walk_forward_predictions)
 
@@ -26,6 +27,8 @@ MODEL_PROBABILITIES = {"M0": "probability_naive", "M1": "probability_logistic",
 RISK_PARAMETERS = {"lookback_months": 12, "target_annual_volatility": .12, "max_exposure": 1.0}
 RESULT_NAMES = ("walk_forward_economic_decisions", "walk_forward_economic_simulations",
                 "walk_forward_economic_metrics", "walk_forward_economic_comparison")
+REFERENCE_ECONOMIC_RESULTS = ("walk_forward_120_economic_decisions", "walk_forward_120_economic_simulations",
+                              "walk_forward_120_economic_metrics")
 ACCOUNT_LABELS = {"buy_and_hold": "Comprar y mantener", "cash": "Efectivo",
     **{rule: name for rule, name in zip(RULES, ("Momentum", "Reversión"))},
     **{f"{rule}_{method}": f"{name} · {label}"
@@ -103,9 +106,9 @@ def compare_economic_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
-def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components: pd.DataFrame,
-                       predictions: pd.DataFrame, parameters: dict) -> tuple[dict, dict]:
-    decisions = build_economic_decisions(signals, predictions)
+def _simulate_economic_accounts(monthly: pd.DataFrame, signals: pd.DataFrame, components: pd.DataFrame,
+                                predictions: pd.DataFrame, parameters: dict, models: dict[str, str]) -> tuple:
+    decisions = build_economic_decisions(signals, predictions, model_probabilities=models)
     original = simulate_simple_comparison(components, signals, monthly, parameters, RISK_PARAMETERS)
     # Conservar las columnas contables del motor, sin mezclar sus contextos auxiliares.
     empty_signals = signals.copy()
@@ -113,7 +116,7 @@ def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components:
     cash = simulate_baselines(components, empty_signals, parameters).loc[lambda t: t.strategy.eq("momentum")].copy()
     cash["strategy"] = "cash"
     accounts = [original.loc[original.strategy.isin(ACCOUNT_LABELS), cash.columns], cash]
-    for model in MODEL_PROBABILITIES:
+    for model in models:
         filtered = signals.copy()
         for rule in RULES:
             values = decisions.loc[decisions.model.eq(model) & decisions.rule.eq(rule)]
@@ -123,8 +126,10 @@ def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components:
         simulated["strategy"] += "_"+model.lower()
         accounts.append(simulated)
     simulations = pd.concat(accounts, ignore_index=True)
-    metrics = pd.DataFrame(summarize_baselines(simulations, parameters, strategies=ACCOUNT_LABELS))
-    for model in MODEL_PROBABILITIES:
+    omitted = {f"{rule}_{model.lower()}" for rule in RULES for model in MODEL_PROBABILITIES if model not in models}
+    labels = {name: label for name, label in ACCOUNT_LABELS.items() if name not in omitted}
+    metrics = pd.DataFrame(summarize_baselines(simulations, parameters, strategies=labels))
+    for model in models:
         for rule in RULES:
             rows = decisions.loc[decisions.model.eq(model) & decisions.rule.eq(rule)]
             mask = metrics.strategy.eq(f"{rule}_{model.lower()}")
@@ -133,6 +138,13 @@ def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components:
             metrics.loc[mask, "rejected_signals"] = int(rows.decision_status.eq("rejected").sum())
     for column in ("active_signals", "accepted_signals", "rejected_signals"):
         metrics[column] = metrics[column].astype("Int64")
+    return decisions, simulations, metrics
+
+
+def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components: pd.DataFrame,
+                       predictions: pd.DataFrame, parameters: dict) -> tuple[dict, dict]:
+    decisions, simulations, metrics = _simulate_economic_accounts(
+        monthly, signals, components, predictions, parameters, MODEL_PROBABILITIES)
     comparisons = compare_economic_metrics(metrics)
     report = {"scope": "development_walk_forward_economic_diagnostic",
         "test_interval": [f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12"],
@@ -148,6 +160,35 @@ def evaluate_economics(monthly: pd.DataFrame, signals: pd.DataFrame, components:
             "Economic improvement does not override failed annual predictive stability.",
             "No model fitting, threshold search, DSR/PBO, SHAP or post-1989 data."]}
     return dict(zip(RESULT_NAMES, [decisions, simulations, metrics, comparisons])), report
+
+
+def run_reference_economics(root: Path) -> tuple[dict, dict]:
+    """Traducir las probabilidades cronológicas de M1 con 120 meses a cuentas netas."""
+    from tfm.data import load_monthly, read_result
+
+    predictions, reference = read_result(root, WALK_FORWARD_RESULT_NAMES[1])
+    _, labels = read_result(root, "labelled_signals")
+    parameters = labels["parameters"]
+    if (reference.get("variant") != REFERENCE_VARIANT or reference.get("min_history") != REGIME_MIN_HISTORY
+            or reference.get("test_interval") != TEST_INTERVAL or reference.get("parameters") != parameters
+            or reference.get("model_columns") != SIGNAL_COLUMNS or reference.get("model_parameters") != MODEL_PARAMETERS
+            or reference.get("target") != "label" or reference.get("experiment_status") != "completed"
+            or not reference.get("attempt")):
+        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses del notebook 14 con las etiquetas actuales.")
+    signals, _ = read_result(root, "shiller_signals")
+    components, _ = read_result(root, "monthly_return_components")
+    signals = signals.loc[signals.target_period.between(*TEST_INTERVAL)].reset_index(drop=True)
+    components = components.loc[components.period.between(*TEST_INTERVAL)].reset_index(drop=True)
+    models = {"M1": MODEL_PROBABILITIES["M1"]}
+    decisions, simulations, metrics = _simulate_economic_accounts(
+        load_monthly(root), signals, components, predictions, parameters, models)
+    report = {"scope": "development_walk_forward_economics_120", "experiment_status": "completed",
+              "test_interval": TEST_INTERVAL, "min_history": REGIME_MIN_HISTORY,
+              "reference_variant": REFERENCE_VARIANT, "reference_attempt": reference["attempt"],
+              "parameters": parameters, "decision_policy": DECISION_POLICY, "volatility_parameters": RISK_PARAMETERS,
+              "model_probabilities": models, "guide_version": reference["guide_version"],
+              "protocol": "docs/contraste_economico.md#m1-con-120-meses-de-historia"}
+    return dict(zip(REFERENCE_ECONOMIC_RESULTS, (decisions, simulations, metrics), strict=True)), report
 
 
 def load_economic_inputs(root: Path) -> tuple:

@@ -32,6 +32,31 @@ La sección 52 del notebook 14 usa los capitales al final de cada mes de las cue
 
 En octubre y noviembre de 1987, M1 quedó en efectivo y los tres comparadores mantuvieron exposición. El ajuste por volatilidad redujo su exposición en noviembre. Esos dos meses, identificados al inspeccionar las curvas, explican gran parte de la ventaja acumulada de M1, sobre todo frente al momentum original. Su aporte se mide en unidades logarítmicas y los 480 meses permanecen en la comparación principal. Se trata de un diagnóstico descriptivo que complementa el contraste de Sharpe. Los capitales proceden de una simulación con precios medios mensuales.
 
+## M1 con 120 meses de historia
+
+El bloque inicial del notebook 14 reutiliza las probabilidades cronológicas de M1 con 120 meses de calentamiento para preparar las variables. Aplica el mismo umbral mayor que 0,5, el escenario central de costes y los mismos comparadores sobre los 480 meses de 1950–1989. Los comparadores coincidieron mes a mes con los del recorrido anterior. Las tablas `walk_forward_120_economic_*` guardan las decisiones, las cuentas y las métricas, con el identificador de la referencia de predicción que las produjo.
+
+| Cuenta | Rentabilidad anualizada neta | Sharpe | Caída máxima |
+|---|---:|---:|---:|
+| Comprar y mantener | 12,38 % | 0,614 | −39,16 % |
+| Efectivo | 5,20 % | — | 0,00 % |
+| Momentum original | 10,08 % | 0,532 | −26,04 % |
+| Momentum con veto bajista | 9,86 % | 0,529 | −26,04 % |
+| Momentum con ajuste por volatilidad | 9,87 % | 0,531 | −21,79 % |
+| Momentum M1 | 10,95 % | 0,706 | −15,04 % |
+| Reversión original | −5,66 % | −0,842 | −90,76 % |
+| Reversión M1 | 3,64 % | −0,243 | −23,80 % |
+
+Momentum M1 ejecutó 279 de las 331 señales y mejoró descriptivamente el Sharpe frente a sus tres referencias. Comprar y mantener obtuvo la mayor rentabilidad con una caída máxima más profunda. Reversión M1 ejecutó 75 de las 479 señales, redujo la pérdida de la regla original y quedó por debajo del efectivo. Estas cifras corresponden a los precios medios mensuales de Shiller. Los intervalos de Sharpe del recorrido anterior corresponden a sus propias cuentas.
+
+| Comparador de momentum | Brecha final | Aporte de oct.–nov. de 1987 | Aporte de los otros 478 meses | Parte de la brecha final |
+|---|---:|---:|---:|---:|
+| Momentum original | 0,3138 | 0,2659 | 0,0479 | 84,7 % |
+| Veto bajista | 0,3955 | 0,2659 | 0,1296 | 67,2 % |
+| Ajuste por volatilidad | 0,3904 | 0,2182 | 0,1721 | 55,9 % |
+
+Con 120 meses de calentamiento, M1 siguió en efectivo en octubre y noviembre de 1987. Esos dos meses aportaron más de la mitad de la brecha logarítmica frente a los tres comparadores. El resto de los meses aportó un saldo positivo en los tres casos. El diagnóstico cuantifica la concentración de la ventaja dentro del desarrollo y conserva el episodio en la simulación.
+
 ## Inventario de variantes
 
 El inventario recoge los identificadores registrados por regla en el desarrollo y reúne sus intentos. Cada serie publicada se enlaza con el intento de predicción de la logística o con el lote del bosque. Las repeticiones con la misma variante, las comprobaciones CPCV de candidatos cronológicos, los años de reajuste y las sombras aportan resultados a sus respectivas pruebas sin aumentar el número de identificadores de candidatos. M0 y los comparadores fijos siguen en las cuentas como referencias.

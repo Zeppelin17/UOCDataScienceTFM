@@ -114,6 +114,11 @@ def _read_development_economics(root: Path) -> tuple[pd.DataFrame, dict]:
 def load_momentum_capital_gaps(root: Path) -> pd.DataFrame:
     """Brecha de log-capital de M1 frente a cada referencia, al final de cada mes."""
     accounts, _ = _read_development_economics(root)
+    return momentum_capital_gaps(accounts)
+
+
+def momentum_capital_gaps(accounts: pd.DataFrame) -> pd.DataFrame:
+    """Calcular las diferencias a partir de cuentas con el mismo calendario y capital inicial."""
     names = ("momentum_m1", *SHARPE_REFERENCES)
     accounts = accounts.loc[accounts.strategy.isin(names)]
     aligned_accounts(accounts, set(names))
@@ -126,6 +131,32 @@ def load_momentum_capital_gaps(root: Path) -> pd.DataFrame:
         raise ValueError("La diferencia de logaritmos requiere capitales mensuales positivos y finitos.")
     log_capital = np.log(final.astype(float))
     return log_capital[list(SHARPE_REFERENCES)].rsub(log_capital["momentum_m1"], axis="index")
+
+
+def summarize_momentum_capital_gaps(gaps: pd.DataFrame) -> pd.DataFrame:
+    final = gaps.iloc[-1]
+    episode = gaps.loc["1987-11"] - gaps.loc["1987-09"]
+    return pd.DataFrame({"Brecha al cierre de 1989": final, "Octubre y noviembre de 1987": episode,
+                         "Resto del periodo": final - episode}).rename(index=ACCOUNT_LABELS).rename_axis("Referencia")
+
+
+def plot_momentum_capital_gaps(gaps: pd.DataFrame, *, title: str):
+    import matplotlib.pyplot as plt
+
+    months = pd.PeriodIndex(gaps.index, freq="M")
+    dates = [months[0].start_time, *months.to_timestamp(how="end").normalize()]
+    fig, ax = plt.subplots(figsize=(10.5, 4.3), layout="constrained")
+    for reference, color, style in zip(SHARPE_REFERENCES, ("#245286", "#08796a", "#9d521f"), ("-", "--", "-.")):
+        ax.plot(dates, [0, *gaps[reference]], label=ACCOUNT_LABELS[reference],
+                color=color, linestyle=style, linewidth=1.6)
+    ax.axhline(0, color="#555555", linewidth=.8)
+    ax.axvspan(pd.Timestamp("1987-10-01"), pd.Timestamp("1987-12-01"), color="#6c5a8d", alpha=.22,
+               label="Oct.–nov. de 1987")
+    ax.set(title=title, xlim=(dates[0], dates[-1]), xlabel="Mes objetivo · 1950–1989",
+           ylabel="Diferencia de logaritmos del capital")
+    ax.grid(alpha=.22)
+    ax.legend(fontsize=8)
+    return fig
 
 
 def load_development_accounts(root: Path) -> tuple[pd.DataFrame, pd.Series, dict]:
