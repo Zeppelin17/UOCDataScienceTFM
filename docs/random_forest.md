@@ -36,7 +36,7 @@ Este incremento se limita al walk-forward. CPCV equivalente, sombras específica
 
 ## Archivos y registro
 
-Las secciones 23–25 del notebook 14 pueden ejecutarse por separado con 01/02/07/08 y M0/M1/M2 logísticos preparados. No necesitan 09–13, CPCV del 14, M3 logístico o sus cuentas económicas. Se reutiliza scikit-learn ya instalado; no hay dependencias nuevas, CLI o configuraciones de entrada.
+Las secciones 23–25 del notebook 14 pueden ejecutarse por separado con 01/07/08 y M0/M1/M2 logísticos preparados. No necesitan 09–13, CPCV del 14, M3 logístico o sus cuentas económicas. Se reutiliza scikit-learn ya instalado; no hay dependencias nuevas, CLI o configuraciones de entrada.
 
 `src/tfm/forest.py` contiene el recorrido. Se publican cuatro tablas `forest_walk_forward_*`: predicciones (incluyen las referencias originales), métricas de los tres candidatos y M0, diagnóstico de los 240 ajustes y las cinco comparaciones. M0 se muestra una sola vez, sin tratarlo como otro bosque ajustado. No se guardan árboles serializados o coeficientes ficticios.
 

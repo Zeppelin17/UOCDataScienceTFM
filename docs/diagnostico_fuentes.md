@@ -1,6 +1,6 @@
 # Diagnóstico de fuentes y definición de precios
 
-Revisión del 1 de noviembre de 2026, limitada a importes anteriores a 1990. Resultados reproducidos con `notebooks/00_diagnostico_fuentes.ipynb`. Las verificaciones se ejecutaron con copias temporales, no se regeneraron los datos de trabajo del proyecto.
+Revisión del 1 de noviembre de 2026, limitada a importes anteriores a 1990. Los resultados se obtuvieron en el cuaderno original 00. El diagnóstico se reproduce ahora desde la sección opcional del [notebook 01](../notebooks/01_datos_y_fuentes.ipynb). Las verificaciones se ejecutaron con copias temporales, no se regeneraron los datos de trabajo del proyecto.
 
 ## Cobertura analizada
 
@@ -51,7 +51,7 @@ La dispersión y amplitud son entre industrias, no entre acciones individuales n
 
 VIX y ETF sectoriales no pueden ser predictores aprendidos en 1927–1989. Se mantiene el periodo acordado. El nivel y la variación de Baa–Aaa son candidatos de cobertura larga. No equivalen a un diferencial corporativo frente a Treasury ni a un OAS.
 
-La lista inicial incluía la distancia a la media de tres meses. Antes de definir etiquetas o entrenar modelos se sustituye por el retorno de precio de 24 meses, por su relación con el comparador bajista, sin comparar rendimientos predictivos de ambas candidatas. La cobertura conjunta se mantiene en 749 meses. El notebook 00 muestra ahora la disponibilidad de la lista actual; la decisión y su fórmula se detallan en `docs/caracteristicas.md`.
+La lista inicial incluía la distancia a la media de tres meses. Antes de definir etiquetas o entrenar modelos se sustituye por el retorno de precio de 24 meses, por su relación con el comparador bajista, sin comparar rendimientos predictivos de ambas candidatas. La cobertura conjunta se mantiene en 749 meses. El diagnóstico del notebook 01 muestra la disponibilidad de la lista actual; la decisión y su fórmula se detallan en `docs/caracteristicas.md`.
 
 ## Decisiones y siguiente paso
 

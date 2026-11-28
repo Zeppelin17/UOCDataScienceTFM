@@ -1,6 +1,6 @@
 # Características mensuales del desarrollo
 
-El notebook `07_caracteristicas.ipynb` construye diez características anteriores a cada resultado mensual. No produce etiquetas ni entrena modelos. Requiere Shiller preparado con el notebook 01; lee las doce industrias de French y Baa/Aaa de FRED mediante los mismos lectores del diagnóstico 00, sin descargar Yahoo ni utilizar sus cierres.
+El notebook `07_caracteristicas.ipynb` construye diez características anteriores a cada resultado mensual. No produce etiquetas ni entrena modelos. Requiere Shiller preparado con el notebook 01; lee las doce industrias de French y Baa/Aaa de FRED mediante los mismos lectores del diagnóstico opcional del 01, sin descargar Yahoo ni utilizar sus cierres.
 
 ## Fechas y unidades
 

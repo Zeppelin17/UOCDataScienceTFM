@@ -283,7 +283,7 @@ def load_french_rf(root: Path) -> tuple[pd.DataFrame, dict]:
         report = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
         table = pd.read_parquet(path)
     except FileNotFoundError as exc:
-        raise ValueError("Falta RF preparado. Ejecuta el notebook 02.") from exc
+        raise ValueError("Falta RF preparado. Ejecuta el notebook 01.") from exc
     if (not isinstance(report, dict) or report.get("status") != "passed"
             or report.get("rows") != len(table) or report.get("output_unit") != "decimal_monthly_return"):
         raise ValueError("RF o su resumen no coinciden; vuelve a preparar French.")
@@ -405,7 +405,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             summary = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
             table = pd.read_parquet(path)
         except FileNotFoundError as exc:
-            raise ValueError("Falta la comparación conjunta. Ejecuta el notebook 06.") from exc
+            raise ValueError("Falta la comparación conjunta. Ejecuta el notebook 02.") from exc
         months = pd.period_range(START,
                                 END, freq="M").astype(str).tolist()
         required = {"strategy", "period", "decision_period", "position", "capital_start", "capital_end", "net_return",
@@ -416,7 +416,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                 or summary.get("rows") != len(table) or not required <= set(table)
                 or len(table) != len(months) * len(SIMPLE_STRATEGIES) or set(table.strategy) != set(SIMPLE_STRATEGIES)
                 or any(table.loc[table.strategy.eq(name), "period"].tolist() != months for name in SIMPLE_STRATEGIES)):
-            raise ValueError("La comparación conjunta o su resumen no coinciden; ejecuta el notebook 06.")
+            raise ValueError("La comparación conjunta o su resumen no coinciden; ejecuta el notebook 02.")
         numeric = table.drop(columns=["strategy", "period", "decision_period", "lookback_start_period",
                                       "bear_market", "volatility_price_start_period"])
         if (any(not pd.api.types.is_numeric_dtype(numeric[c]) or numeric[c].isna().any()
@@ -424,7 +424,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                 or not pd.api.types.is_bool_dtype(table.bear_market) or table.bear_market.isna().any()
                 or table.capital_end.le(0).any() or not table.position.between(-1, 1).all()
                 or not table.volatility_scale.between(0, 1).all() or table.estimated_annual_volatility.lt(0).any()):
-            raise ValueError("La comparación contiene posiciones o importes inválidos; ejecuta el notebook 06.")
+            raise ValueError("La comparación contiene posiciones o importes inválidos; ejecuta el notebook 02.")
         return table, {**summary, "path": str(path)}
     if name == "bear_filter_simulations":
         read_result(root, "monthly_return_components")
@@ -434,7 +434,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             summary = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
             table = pd.read_parquet(path)
         except FileNotFoundError as exc:
-            raise ValueError("Falta la comparación con filtro bajista. Ejecuta el notebook 05.") from exc
+            raise ValueError("Falta la comparación con filtro bajista. Ejecuta el notebook 02.") from exc
         months = pd.period_range(START,
                                 END, freq="M").astype(str).tolist()
         required = {"strategy", "period", "decision_period", "position", "capital_start", "capital_end", "net_return",
@@ -445,13 +445,13 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                 or summary.get("rows") != len(table) or not required <= set(table)
                 or len(table) != len(months) * len(BEAR_STRATEGIES) or set(table.strategy) != set(BEAR_STRATEGIES)
                 or any(table.loc[table.strategy.eq(name), "period"].tolist() != months for name in BEAR_STRATEGIES)):
-            raise ValueError("La comparación bajista o su resumen no coinciden; ejecuta el notebook 05.")
+            raise ValueError("La comparación bajista o su resumen no coinciden; ejecuta el notebook 02.")
         numeric = table.drop(columns=["strategy", "period", "decision_period", "lookback_start_period", "bear_market"])
         if (any(not pd.api.types.is_numeric_dtype(numeric[c]) or numeric[c].isna().any()
                 or not numeric[c].map(math.isfinite).all() for c in numeric)
                 or not pd.api.types.is_bool_dtype(table.bear_market) or table.bear_market.isna().any()
                 or table.capital_end.le(0).any()):
-            raise ValueError("La comparación bajista contiene importes inválidos; ejecuta el notebook 05.")
+            raise ValueError("La comparación bajista contiene importes inválidos; ejecuta el notebook 02.")
         return table, {**summary, "path": str(path)}
     if name == "baseline_sensitivity":
         read_result(root, "monthly_return_components")
@@ -461,7 +461,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             summary = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
             table = pd.read_parquet(path)
         except FileNotFoundError as exc:
-            raise ValueError("Falta la comparación de supuestos. Ejecuta el notebook 04.") from exc
+            raise ValueError("Falta la comparación de supuestos. Ejecuta el notebook 02.") from exc
         scenarios = sensitivity_scenarios(summary.get("parameters", summary.get("configuration", {}).get("simulation", {})))
         expected = [(scenario["scenario"], strategy) for scenario in scenarios for strategy in STRATEGIES]
         required = {"scenario", "scenario_label", "changed_assumption", "strategy", "months", "label",
@@ -475,19 +475,19 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
                 or not required <= set(table)
                 or list(zip(table.scenario, table.strategy)) != expected
                 or not table.months.eq(months).all()):
-            raise ValueError("La comparación o su resumen no coinciden; ejecuta el notebook 04.")
+            raise ValueError("La comparación o su resumen no coinciden; ejecuta el notebook 02.")
         for scenario in scenarios:
             rows = table.loc[table.scenario.eq(scenario["scenario"])]
             if any(not rows[key].eq(value).all() for key, value in scenario["parameters"].items()):
-                raise ValueError("Los supuestos de la comparación no coinciden; ejecuta el notebook 04.")
+                raise ValueError("Los supuestos de la comparación no coinciden; ejecuta el notebook 02.")
         numeric = table.drop(columns=["scenario", "scenario_label", "changed_assumption", "strategy", "label", "include_dividends"])
         for column in numeric:
             values = numeric[column].dropna() if column == "sharpe" else numeric[column]
             if (not pd.api.types.is_numeric_dtype(values) or values.isna().any()
                     or not values.map(math.isfinite).all()):
-                raise ValueError("La comparación contiene métricas inválidas; ejecuta el notebook 04.")
+                raise ValueError("La comparación contiene métricas inválidas; ejecuta el notebook 02.")
         if table.capital_final.le(0).any():
-            raise ValueError("La comparación contiene capital no positivo; ejecuta el notebook 04.")
+            raise ValueError("La comparación contiene capital no positivo; ejecuta el notebook 02.")
         return table, {**summary, "path": str(path)}
     if name == "baseline_simulations":
         read_result(root, "monthly_return_components")
@@ -497,7 +497,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             summary = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
             table = pd.read_parquet(path)
         except FileNotFoundError as exc:
-            raise ValueError("Falta la simulación básica. Ejecuta el notebook 03.") from exc
+            raise ValueError("Falta la simulación básica. Ejecuta el notebook 02.") from exc
         months = pd.period_range(START,
                                 END, freq="M").astype(str).tolist()
         required = {"strategy", "period", "decision_period", "position", "capital_start", "capital_end", "net_return",
@@ -523,7 +523,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             summary = json.loads(path.with_suffix(".json").read_text(encoding="utf-8"))
             table = pd.read_parquet(path)
         except FileNotFoundError as exc:
-            raise ValueError("Faltan componentes de rentabilidad. Ejecuta el notebook 02.") from exc
+            raise ValueError("Faltan componentes de rentabilidad. Ejecuta el notebook 01.") from exc
         months = pd.period_range(START,
                                 END, freq="M").astype(str).tolist()
         if (not isinstance(summary, dict) or summary.get("status") != "passed"

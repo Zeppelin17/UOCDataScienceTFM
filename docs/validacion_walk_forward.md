@@ -72,7 +72,7 @@ La [estructura de entrega](estructura_notebooks.md) integrará este recorrido en
 
 Antes de ajustar se registra el intento en `outputs/experiments/walk_forward_trials.jsonl`, con listas de columnas, parámetros, calendario y guía. Se conserva terminación, métricas o fallo. M1 cuenta como una configuración por regla, no como cuarenta; M0 es su referencia. Una repetición idéntica es otro intento de la misma variante. Los historiales anteriores no se modifican.
 
-Recalcular entradas de 01, 02, 07 u 08 retira estas cinco tablas; recalcular 09–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
+Recalcular entradas de 01, 07 u 08 retira estas cinco tablas; recalcular 09–13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
 
 ## Ampliación M2: comparación directa del bloque de régimen
 
@@ -93,7 +93,7 @@ Se guardan cuatro tablas adicionales con JSON:
 | `walk_forward_regime_coefficients` | Intercepto y cinco coeficientes de cada año y regla, con estado del ajuste. |
 | `walk_forward_regime_comparison` | Diferencias M2–M1 de AUC y M1–M2 de log-loss, con disponibilidad y mejora anual. |
 
-Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/02/07/08 retiran ambas familias; repetir 09–13 no las invalida. El historial permanece.
+Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/07/08 retiran ambas familias; repetir 09–13 no las invalida. El historial permanece.
 
 El estado de M2 es `pending_matched_cpcv_regime_shadows_and_economic_evaluation`. La robustez CPCV equivalente, las sombras específicas, selección interna, interpretación y utilidad económica siguen pendientes. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
 

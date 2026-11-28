@@ -1,15 +1,15 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los notebooks actuales 00–14 siguen siendo los ejecutables de desarrollo. El ensayo del recorrido final está en `evaluacion_final.ipynb`. La consolidación conservará cálculos, resultados y explicaciones útiles.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. El primer bloque ya está consolidado en 01 y 02. Los cuadernos 07–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
 
 ## Siete preguntas, siete cuadernos
 
-Los nombres siguientes son los previstos para la entrega, no rutas de archivos que haya que ejecutar ahora.
+Los nombres 01 y 02 corresponden a los cuadernos disponibles. Los restantes son los previstos para la entrega.
 
 | Notebook previsto | Pregunta y contenido | Procedencia actual |
 |---|---|---|
-| `01_datos_y_fuentes.ipynb` | ¿Qué datos tenemos y qué significan? Fuentes, cobertura, diagnóstico de medias frente a cierres, preparación de Shiller, RF, dividendos aproximados, crédito e industrias. Fechas, unidades y limitaciones. | 00, preparación de 01 y componentes de 02; lectura del contexto de 07. |
-| `02_estrategias_de_referencia.ipynb` | ¿Cómo funcionan las reglas y contra qué compararemos el filtro? Señales, contabilidad, comprar y mantener, momentum, reversión, costes, sensibilidad, veto bajista y exposición por volatilidad. | Señales de 01 y simulaciones de 03–06. |
+| `01_datos_y_fuentes.ipynb` | ¿Qué datos tenemos y qué significan? Fuentes, cobertura, diagnóstico de medias frente a cierres, preparación de Shiller, RF, dividendos aproximados, crédito e industrias. Fechas, unidades y limitaciones. | Consolidado. 00–02 originales. El 07 sigue preparando las variables de contexto. |
+| `02_estrategias_de_referencia.ipynb` | ¿Cómo funcionan las reglas y contra qué compararemos el filtro? Señales, contabilidad, comprar y mantener, momentum, reversión, costes, sensibilidad, veto bajista y exposición por volatilidad. | Consolidado. Explicación de señales del 01 original y simulaciones de 03–06. |
 | `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | 07–08 y explicación de la preparación compartida por 09, 10 y 14. |
 | `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | 09. |
 | `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | 10, 11, 14 y sus próximas ampliaciones. |
@@ -24,7 +24,7 @@ La lectura sigue 01 → 07. Cada notebook comienza indicando su pregunta, entrad
 
 Las dependencias de cálculo siguen las tablas publicadas y los módulos, no variables que permanezcan en el kernel de otro notebook:
 
-- El 01 prepara fuentes y componentes; el 02 construye señales y comparadores a partir de esas entradas.
+- El 01 prepara fuentes, componentes y señales. El 02 explica las señales y simula las estrategias de referencia a partir de esas entradas.
 - El 03 prepara las características y etiquetas, reutilizando las señales y el motor financiero. No necesita ejecutar todas las simulaciones de sensibilidad del 02.
 - El 04 describe el desarrollo. Sus asociaciones y su lista de resultados significativos no alimentan automáticamente el modelado del 05.
 - El 05 usa la muestra y los calendarios declarados. El 06 reutiliza ese diseño para comprobar los candidatos; no mueve sus fronteras según los resultados.

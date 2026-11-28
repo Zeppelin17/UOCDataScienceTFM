@@ -69,7 +69,7 @@ El ejemplo de horizonte fijo y meta-labeling de Jansen aporta la estructura de s
 
 ## Ejecución y datos guardados
 
-El notebook 08 requiere las tablas de 01, 02 y 07. Muestra los supuestos, construye ambas etiquetas sobre las mismas filas, explica un mes por regla y guarda `data/processed/labelled_signals.parquet` con su JSON. No descarga fuentes ni guarda copias CSV. Si la tabla de características conserva el diseño antiguo, exige volver a ejecutar el 07.
+El notebook 08 requiere las tablas de 01 y 07. Muestra los supuestos, construye ambas etiquetas sobre las mismas filas, explica un mes por regla y guarda `data/processed/labelled_signals.parquet` con su JSON. No descarga fuentes ni guarda copias CSV. Si la tabla de características conserva el diseño antiguo, exige volver a ejecutar el 07.
 
 Se conservan 756 meses por cada regla: 1512 filas de calendario con las diez características y las cuentas mensuales. `features_ready` indica cobertura de variables; `training_ready` exige también que la señal proponga operar. La cifra de 749 meses con características completas no equivale al número de ejemplos de entrenamiento de cada regla. Los campos de resultados y ambas etiquetas no son predictores: se utilizará exclusivamente `FEATURE_COLUMNS` para ese fin.
 

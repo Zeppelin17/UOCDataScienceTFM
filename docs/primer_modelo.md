@@ -56,7 +56,7 @@ Se guardan cuatro Parquet con sus JSON en `data/processed/`:
 
 Antes del primer ajuste se añade un evento a `outputs/experiments/logistic_trials.jsonl`. Al terminar se añade su resultado, o el error si falla. Es un historial científico mínimo con la variante, las reglas, las entradas previstas, los costes, la versión de la biblioteca y las métricas agregadas, separado de las tablas reemplazables. No contiene firmas de archivos ni un gestor de ejecuciones. Repetir la misma variante registra otro intento, no otra configuración candidata. Las quince particiones tampoco se cuentan como quince variantes; DSR/PBO requerirán más adelante los ensayos y retornos correspondientes, con sus propios supuestos.
 
-Regenerar entradas de 01, 02, 07 u 08, o guardar las particiones del 10, retira las cuatro tablas del 11. Repetir el 09 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
+Regenerar entradas de 01, 07 u 08, o guardar las particiones del 10, retira las cuatro tablas del 11. Repetir el 09 no las retira. El historial no se elimina. Las tablas se publican por separado: si falla la celda de guardado, se repite completa antes de utilizar las salidas. Las versiones de NumPy, pandas y scikit-learn quedan en los informes. No se guardan modelos pickle ni se incorporan datasets al repositorio.
 
 ## Comprobaciones esenciales
 

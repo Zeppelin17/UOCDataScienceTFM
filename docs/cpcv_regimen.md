@@ -68,7 +68,7 @@ Cada candidato se registra antes de ajustarlo en `outputs/experiments/cpcv_regim
 
 Si falla un candidato, se detiene el recorrido, se conserva el fallo y no se devuelve una familia parcial para publicar. Las tablas y JSON mantienen el patrón del proyecto: si falla la celda de publicación, se repite completa. El historial no se elimina al regenerar datos.
 
-Preparar nuevamente 01/02/07/08 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 09, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
+Preparar nuevamente 01/07/08 o guardar cualquiera de las tablas de particiones del 10 retira las cinco salidas CPCV. Repetir 09, publicar resultados del 11–13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
 
 ## Comprobaciones esenciales
 

@@ -29,7 +29,7 @@ Se comparan AUC y log-loss reunidas sobre las predicciones cronológicas, y se c
 
 ## Ejecución
 
-Las secciones 32–34 del notebook 14 usan los datos de 01/02/07/08 y las referencias M0/M1/M2 logísticas y del bosque guardadas. Comparan las claves, etiquetas, probabilidades de referencia y el identificador de la ejecución del bosque antes de entrenar. Publican cuatro tablas `boosting_walk_forward_*` y un registro de los ensayos en `outputs/experiments/boosting_trials.jsonl`. Las salidas dependen de las referencias de logística y bosque. Las probabilidades guardadas permiten reutilizar los ajustes en la evaluación económica.
+Las secciones 32–34 del notebook 14 usan los datos de 01/07/08 y las referencias M0/M1/M2 logísticas y del bosque guardadas. Comparan las claves, etiquetas, probabilidades de referencia y el identificador de la ejecución del bosque antes de entrenar. Publican cuatro tablas `boosting_walk_forward_*` y un registro de los ensayos en `outputs/experiments/boosting_trials.jsonl`. Las salidas dependen de las referencias de logística y bosque. Las probabilidades guardadas permiten reutilizar los ajustes en la evaluación económica.
 
 ## Resultados de desarrollo
 

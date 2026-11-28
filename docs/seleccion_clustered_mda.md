@@ -50,7 +50,7 @@ Se guardan cinco tablas con sus JSON:
 
 Los informes conservan los bloques internos, recuentos, listas de columnas seleccionadas y configuración. Antes de ajustar se registra el intento en `outputs/experiments/clustered_mda_trials.jsonl`, identificado como una variante adicional por regla. Las permutaciones de importancia y las particiones no se cuentan como configuraciones independientes. Se conservan los resultados o el error del intento.
 
-Recalcular una entrada de 01, 02, 07, 08, 10 u 11 retira estas cinco tablas. Recalcular 09 o 12 las conserva, porque no son entradas de la selección. Los resultados e historiales originales de 11/12 no se modifican. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
+Recalcular una entrada de 01, 07, 08, 10 u 11 retira estas cinco tablas. Recalcular 09 o 12 las conserva, porque no son entradas de la selección. Los resultados e historiales originales de 11/12 no se modifican. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
 
 ## Verificación prevista y referencias
 

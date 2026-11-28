@@ -4,7 +4,7 @@ Estudio de aprendizaje automático como filtro de las señales de momentum y rev
 
 El trabajo se ejecuta mediante **notebooks**, sin CLI ni archivos de configuración. Los cuadernos muestran las fuentes, los periodos y los supuestos; las funciones reutilizables están en `src/tfm`.
 
-La [estructura prevista para la entrega](docs/estructura_notebooks.md) agrupa el estudio en siete notebooks. Los archivos actuales 00–14 siguen siendo los ejecutables durante el desarrollo; las próximas ampliaciones se incorporarán por secciones y se consolidarán conservando resultados y metodología.
+La [estructura prevista para la entrega](docs/estructura_notebooks.md) agrupa el estudio en siete notebooks. El primer bloque ya está consolidado en los cuadernos 01 y 02. La tabla recoge el recorrido disponible ahora.
 
 ## Cómo empezar
 
@@ -22,23 +22,18 @@ Abre los cuadernos con un editor compatible con Jupyter, selecciona el Python de
 
 | Cuaderno | Qué hace | Entradas necesarias |
 |---|---|---|
-| [00 Diagnóstico](notebooks/00_diagnostico_fuentes.ipynb) | Contrasta medias y cierres y revisa fuentes de variables | Descarga originales si faltan; es independiente de 01–10 |
-| [01 Datos y señales](notebooks/01_datos_y_senales.ipynb) | Prepara Shiller y calcula momentum y reversión | Descarga Shiller si falta, o permite indicar un XLS local |
-| [02 Componentes](notebooks/02_componentes_de_rentabilidad.ipynb) | Prepara RF de French, variaciones de precio y dividendo aproximado | Haber ejecutado 01; descarga French si falta |
-| [03 Estrategias básicas](notebooks/03_estrategias_basicas.ipynb) | Simula comprar y mantener y las dos reglas | Tablas de 01 y 02 |
-| [04 Sensibilidad](notebooks/04_sensibilidad.ipynb) | Compara costes y dividendos, un supuesto cada vez | Tablas de 01 y 02 |
-| [05 Filtro bajista](notebooks/05_filtro_bajista.ipynb) | Compara las reglas con un veto basado en los últimos 24 meses | Tablas de 01 y 02 |
-| [06 Volatilidad](notebooks/06_ajuste_volatilidad.ipynb) | Compara ocho cuentas, incluyendo exposición ajustada por riesgo | Tablas de 01 y 02 |
+| [01 Datos y fuentes](notebooks/01_datos_y_fuentes.ipynb) | Prepara Shiller, señales, RF y componentes de rentabilidad. Incluye un diagnóstico opcional de fuentes | Reutiliza originales, descarga Shiller y French si faltan o admite archivos locales |
+| [02 Estrategias de referencia](notebooks/02_estrategias_de_referencia.ipynb) | Simula las cuentas básicas, la sensibilidad a costes y dividendos, el veto bajista y el escalado por volatilidad | Tablas del 01 |
 | [07 Características](notebooks/07_caracteristicas.ipynb) | Construye diez variables de precio, riesgo, crédito e industrias | Shiller preparado con 01; reutiliza o descarga industrias y crédito |
-| [08 Etiquetas](notebooks/08_etiquetas.ipynb) | Compara cada operación mensual con el efectivo y calcula una sensibilidad de negociación | Tablas de 01, 02 y 07 |
-| [09 Cribado](notebooks/09_cribado_regimen.ipynb) | Relaciona el retorno de cada regla con las diez variables; revisa BH al 10 %, terciles, subperiodos y sombras | Haber ejecutado 01 → 02 → 07 → 08 |
-| [10 Validación temporal](notebooks/10_validacion_temporal.ipynb) | Prepara quince particiones CPCV con purga y embargo y cuenta ejemplos por regla | Haber ejecutado 01 → 02 → 07 → 08; independiente del 09 |
-| [11 Regresión logística](notebooks/11_regresion_logistica.ipynb) | Compara probabilidades L2 con la frecuencia de éxitos del entrenamiento | Haber ejecutado 01 → 02 → 07 → 08 → 10; extra `models` |
+| [08 Etiquetas](notebooks/08_etiquetas.ipynb) | Compara cada operación mensual con el efectivo y calcula una sensibilidad de negociación | Tablas de 01 y 07 |
+| [09 Cribado](notebooks/09_cribado_regimen.ipynb) | Relaciona el retorno de cada regla con las diez variables; revisa BH al 10 %, terciles, subperiodos y sombras | Haber ejecutado 01 → 07 → 08 |
+| [10 Validación temporal](notebooks/10_validacion_temporal.ipynb) | Prepara quince particiones CPCV con purga y embargo y cuenta ejemplos por regla | Haber ejecutado 01 → 07 → 08; independiente del 09 |
+| [11 Regresión logística](notebooks/11_regresion_logistica.ipynb) | Compara probabilidades L2 con la frecuencia de éxitos del entrenamiento | Haber ejecutado 01 → 07 → 08 → 10; extra `models` |
 | [12 Sombras de la logística](notebooks/12_sombras_logistica.ipynb) | Compara el modelo original con 642 rotaciones conjuntas de las características | Tablas completas del 11 y sus entradas; extra `models` |
 | [13 Selección de grupos](notebooks/13_seleccion_clustered_mda.ipynb) | Selecciona con Clustered MDA dentro del entrenamiento y evalúa la logística en bloques exteriores | Tablas del 11 y sus entradas; extra `models` |
-| [14 Modelos con y sin régimen](notebooks/14_referencia_walk_forward.ipynb) | Compara logística y random forest con y sin régimen; incluye CPCV y cuentas de la logística | Tablas de 01 → 02 → 07 → 08; además 10 para CPCV; extra `models`; independiente de 09 y 11–13 |
+| [14 Modelos con y sin régimen](notebooks/14_referencia_walk_forward.ipynb) | Compara logística y random forest con y sin régimen; incluye CPCV y cuentas de la logística | Tablas de 01 → 07 → 08; además 10 para CPCV; extra `models`; independiente de 09 y 11–13 |
 
-El 00 puede ejecutarse por separado. Para reproducir las simulaciones, ejecuta 01 → 02 → 03–06. Los cuadernos 03–06 no necesitan ejecutarse entre sí. El 07 prepara diez características candidatas y no necesita las simulaciones ni el 02. Conserva 756 meses, de los que 749 tienen las diez variables completas. El 08 genera etiquetas centrales y una sensibilidad sin negociación, conservando las mismas filas. El 09 implementa el cribado descrito en [Hipótesis y protocolo](docs/hipotesis_y_cribado.md), con preparación causal y una muestra común tras su calentamiento. Es descriptivo: no selecciona automáticamente variables ni estima habilidad fuera de muestra.
+Para reproducir las simulaciones, ejecuta 01 → 02. El diagnóstico está al final del 01 y se activa desde su propia sección. El 07 prepara diez características candidatas a partir de Shiller, disponible en el 01. Conserva 756 meses, de los que 749 tienen las diez variables completas. El 08 genera etiquetas centrales y una sensibilidad sin negociación, conservando las mismas filas. El 09 implementa el cribado descrito en [Hipótesis y protocolo](docs/hipotesis_y_cribado.md), con preparación causal y una muestra común tras su calentamiento. Es descriptivo: no selecciona automáticamente variables ni estima habilidad fuera de muestra.
 
 El 10 implementa el [diseño de validación temporal](docs/plan_validacion_temporal.md): seis bloques, quince combinaciones, purga de un mes y embargo de seis meses. Separa el calendario de los ejemplos utilizables por regla, conserva las diez candidatas y no entrena modelos. Guarda las particiones y sus recuentos, sin depender de los resultados del cribado.
 
@@ -56,7 +51,7 @@ Las secciones 23–25 del 14 incorporan un [random forest pequeño](docs/random_
 
 La fuente principal es Shiller: **promedios mensuales nominales**, no cierres negociables ni precios de SPY. Se conservan 25 meses previos de calentamiento desde diciembre de 1924 y 756 meses de desarrollo. D es anualizado e interpolado: dividirlo entre doce es una aproximación contable retrospectiva, no un pago observado ni un predictor conocido entonces.
 
-El escenario central utiliza capital normalizado 100, negociación del 0,10 % del nominal, préstamo del 1 % anual para cortos y dividendos aproximados incluidos. Estos supuestos están visibles en los cuadernos 03–06. Si cambias uno, debes volver a ejecutar el cuaderno correspondiente; no se propaga automáticamente a los demás. El objetivo de volatilidad del 12 % y la ventana de 12 meses se muestran en el 06.
+El escenario central utiliza capital normalizado 100, negociación del 0,10 % del nominal, préstamo del 1 % anual para cortos y dividendos aproximados incluidos. La sección de supuestos del 02 comparte estos valores entre las simulaciones. Si los cambias, ejecuta todo el 02 para mantener comparables las cuentas. En el mismo cuaderno se fijan la ventana de 12 meses y el objetivo de volatilidad del 12 %.
 
 Las fuentes oficiales están fijadas en los lectores. `yfinance` sigue utilizándose en el diagnóstico de `^GSPC`. Las series no se empalman. Las [características](docs/caracteristicas.md) documentan fórmulas, unidades y retrasos. Consulta el [diagnóstico de fuentes](docs/diagnostico_fuentes.md) y las [decisiones y limitaciones](docs/decisiones.md).
 
@@ -101,15 +96,15 @@ docs/                    Decisiones y hallazgos para documentar el TFM
 
 Los JSON describen los resultados y sus supuestos: no se editan para dirigir la ejecución. Las tablas mantienen nombres fijos. Volver a preparar Shiller retira señales, componentes, características, etiquetas y simulaciones anteriores; preparar French retira componentes, etiquetas y simulaciones, conservando señales. Los cuadernos 03–06 guardan sus propios resultados sin sobrescribirse entre sí. Regenerar señales, componentes o características retira también el conjunto etiquetado; vuelve a ejecutar el 08. Regenerar sus entradas, incluidas las etiquetas, retira las cinco tablas `screening_*` y sus informes; vuelve a ejecutar el 09. Esas mismas preparaciones retiran también las dos tablas `validation_*` y sus informes; vuelve a ejecutar el 10. Repetir el 09 no las invalida. Un fallo de publicación restaura las salidas anteriores de esa tabla.
 
-Los originales se reutilizan y no se sustituyen automáticamente. No se modifican los datos históricos conservados al actualizar el código. Si falta una tabla, ejecuta el cuaderno que la prepara. Si regeneras 01 o 02, vuelve a ejecutar las simulaciones que necesites. No se requiere servidor ni base de datos.
+Los originales se reutilizan y no se sustituyen automáticamente. No se modifican los datos históricos conservados al actualizar el código. Si falta una tabla, ejecuta el cuaderno que la prepara. Si regeneras el 01, vuelve a ejecutar las simulaciones del 02 que necesites.
 
-Regenerar entradas de 01, 02, 07 u 08, o guardar las particiones del 10, retira también las cuatro tablas `logistic_*` y sus informes. Repetir el 09 las conserva. El historial científico se mantiene aunque se recalculen las tablas; repetir una variante no la convierte en otra configuración. Las medias de probabilidades no son trayectorias de rentabilidad para DSR/PBO.
+Regenerar entradas de 01, 07 u 08, o guardar las particiones del 10, retira también las cuatro tablas `logistic_*` y sus informes. Repetir el 09 las conserva. El historial científico se mantiene aunque se recalculen las tablas; repetir una variante no la convierte en otra configuración. Las medias de probabilidades no son trayectorias de rentabilidad para DSR/PBO.
 
 Recalcular cualquiera de las cuatro tablas del 11 retira también `logistic_shadows` y `logistic_shadow_comparison`, con sus JSON. Sus entradas anteriores las retiran igualmente; el cribado 09 las conserva. Los historiales de intentos permanecen intactos. El 12 requiere la familia completa de sombras para calcular sus umbrales y muestra el progreso cada 25 rotaciones.
 
-Recalcular entradas de 01, 02, 07, 08, 10 u 11 retira también las cinco tablas `mda_*` y sus JSON. Repetir 09 o 12 las conserva: no son entradas de esta selección. Su historial está en `outputs/experiments/clustered_mda_trials.jsonl` y no se elimina al preparar datos. La frecuencia de selección entre particiones es descriptiva y no fija una lista global retrospectiva de variables.
+Recalcular entradas de 01, 07, 08, 10 u 11 retira también las cinco tablas `mda_*` y sus JSON. Repetir 09 o 12 las conserva: no son entradas de esta selección. Su historial está en `outputs/experiments/clustered_mda_trials.jsonl` y no se elimina al preparar datos. La frecuencia de selección entre particiones es descriptiva y no fija una lista global retrospectiva de variables.
 
-Recalcular entradas de 01, 02, 07 u 08 retira todas las familias de resultados walk-forward y sus JSON. Republicar M0/M1 retira las cuatro tablas de M2 y las cuatro de M3; republicar M2 retira M3. Ambas referencias retiran también las retiradas individuales; republicar M3 las conserva. Repetir 09–13 las conserva: la rama walk-forward del 14 no depende de sus resultados. El historial `outputs/experiments/walk_forward_trials.jsonl` permanece. Calcular solo M3 conserva sus referencias; ejecutar todo el cuaderno recalcula primero M1 y M2. Las predicciones cronológicas no son las medias CPCV ni los retornos aislados del etiquetado.
+Recalcular entradas de 01, 07 u 08 retira todas las familias de resultados walk-forward y sus JSON. Republicar M0/M1 retira las cuatro tablas de M2 y las cuatro de M3; republicar M2 retira M3. Ambas referencias retiran también las retiradas individuales; republicar M3 las conserva. Repetir 09–13 las conserva: la rama walk-forward del 14 no depende de sus resultados. El historial `outputs/experiments/walk_forward_trials.jsonl` permanece. Calcular solo M3 conserva sus referencias; ejecutar todo el cuaderno recalcula primero M1 y M2. Las predicciones cronológicas no son las medias CPCV ni los retornos aislados del etiquetado.
 
 Las cinco tablas `cpcv_regime_*` dependen de 07/08 y de las particiones del 10, y se retiran al regenerar esas entradas o sus fuentes. Publicar modelos anteriores, incluidos los de walk-forward, las conserva. La sección 16–18 del 14 puede ejecutarse por separado con esas entradas. Su historial está en `outputs/experiments/cpcv_regime_trials.jsonl`.
 
