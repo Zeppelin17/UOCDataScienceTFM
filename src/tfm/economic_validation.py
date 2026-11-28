@@ -8,16 +8,19 @@ import pandas as pd
 
 from tfm.clustered_mda import VARIANT as MDA_VARIANT
 from tfm.diagnostics import END, START
-from tfm.economics import ACCOUNT_LABELS, DECISION_POLICY, RESULT_NAMES as ECONOMIC_RESULTS
+from tfm.economics import (ACCOUNT_LABELS, DECISION_POLICY, REFERENCE_ECONOMIC_RESULTS,
+                           RESULT_NAMES as ECONOMIC_RESULTS, RISK_PARAMETERS)
 from tfm.forest import VARIANTS as FOREST_VARIANTS
 from tfm.forest_economics import ACCOUNT as FOREST_ACCOUNT, REPORT_LABELS, RESULT_NAMES as FOREST_RESULTS
 from tfm.logistic import VARIANT as ALL_FEATURES_VARIANT
-from tfm.screening import RULES
+from tfm.regime_reference import REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
+from tfm.screening import REGIME_MIN_HISTORY, RULES
 from tfm.walk_forward import FIRST_TEST_YEAR, INTERACTION_VARIANT, LAST_TEST_YEAR, REGIME_VARIANT, VARIANT
 
 
 TEST_INTERVAL = [f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12"]
 SHARPE_REFERENCES = ("momentum", "momentum_bear", "momentum_volatility")
+SHARPE_ACCOUNTS = ("momentum_m1", *SHARPE_REFERENCES)
 BLOCK_MONTHS = 12
 BOOTSTRAP_REPETITIONS = 5000
 CONFIDENCE = .95
@@ -123,9 +126,8 @@ def load_momentum_capital_gaps(root: Path) -> pd.DataFrame:
 
 def momentum_capital_gaps(accounts: pd.DataFrame) -> pd.DataFrame:
     """Calcular las diferencias a partir de cuentas con el mismo calendario y capital inicial."""
-    names = ("momentum_m1", *SHARPE_REFERENCES)
-    accounts = accounts.loc[accounts.strategy.isin(names)]
-    aligned_accounts(accounts, set(names))
+    accounts = accounts.loc[accounts.strategy.isin(SHARPE_ACCOUNTS)]
+    aligned_accounts(accounts, set(SHARPE_ACCOUNTS))
     initial = accounts.loc[accounts.period.eq(TEST_INTERVAL[0]), "capital_start"].to_numpy(dtype=float)
     if not np.isfinite(initial).all() or (initial <= 0).any() or not (initial == initial[0]).all():
         raise ValueError("La comparación requiere el mismo capital inicial positivo en las cuatro cuentas.")
@@ -253,8 +255,7 @@ def build_candidate_inventory(attempts: pd.DataFrame, published: dict) -> pd.Dat
     return pd.DataFrame(records, columns=columns).sort_values(["rule", "next_step", "candidate"], ignore_index=True)
 
 
-def run_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
-    returns, risk_free, published = load_development_accounts(root)
+def _compare_momentum_sharpe(returns: pd.DataFrame, risk_free: pd.Series) -> dict[str, pd.DataFrame]:
     excess = returns.sub(risk_free, axis=0)
     comparisons, decades = [], []
     for reference in SHARPE_REFERENCES:
@@ -267,5 +268,29 @@ def run_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
             decades.append({"reference": label, "decade": start, "months": len(years),
                 "sharpe_candidate": sharpe[0], "sharpe_reference": sharpe[1],
                 "sharpe_difference": sharpe[0] - sharpe[1]})
-    return {"comparisons": pd.DataFrame(comparisons), "decades": pd.DataFrame(decades),
+    return {"comparisons": pd.DataFrame(comparisons), "decades": pd.DataFrame(decades)}
+
+
+def run_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
+    returns, risk_free, published = load_development_accounts(root)
+    return {**_compare_momentum_sharpe(returns, risk_free),
             "inventory": build_candidate_inventory(read_candidate_attempts(root), published)}
+
+
+def run_reference_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
+    """Repetir el contraste con las cuentas vigentes de M1 con 120 meses de calentamiento."""
+    from tfm.data import read_result
+
+    accounts, report = read_result(root, REFERENCE_ECONOMIC_RESULTS[1])
+    _, reference = read_result(root, WALK_FORWARD_RESULT_NAMES[1])
+    common = {"test_interval": TEST_INTERVAL, "min_history": REGIME_MIN_HISTORY, "experiment_status": "completed"}
+    expected = {**common, "reference_variant": REFERENCE_VARIANT, "reference_attempt": reference.get("attempt"),
+                "decision_policy": DECISION_POLICY, "volatility_parameters": RISK_PARAMETERS}
+    if (any(reference.get(key) != value for key, value in common.items())
+            or reference.get("variant") != REFERENCE_VARIANT or not reference.get("attempt")
+            or any(report.get(key) != value for key, value in expected.items())
+            or not reference.get("parameters") or report.get("parameters") != reference["parameters"]):
+        raise ValueError("Vuelve a ejecutar las cuentas de M1 con 120 meses con la referencia y los costes vigentes.")
+    momentum = accounts.loc[accounts.strategy.isin(SHARPE_ACCOUNTS)]
+    returns, risk_free = aligned_accounts(momentum, set(SHARPE_ACCOUNTS))
+    return _compare_momentum_sharpe(returns, risk_free)

@@ -10,7 +10,7 @@ Se adapta el bootstrap circular studentizado de Ledoit y Wolf. Cada réplica tom
 
 El diagnóstico por décadas usa tramos fijos de 120 meses y segmenta las cuentas continuas. Conserva cargos, posiciones y liquidación originales. Sirve para describir dónde aparece la diferencia.
 
-## Resultados con las series actuales
+## Resultados del primer recorrido
 
 | Comparador | Diferencia de Sharpe | IC del 95 % | Valor p |
 |---|---:|---:|---:|
@@ -56,6 +56,18 @@ Momentum M1 ejecutó 279 de las 331 señales y mejoró descriptivamente el Sharp
 | Ajuste por volatilidad | 0,3904 | 0,2182 | 0,1721 | 55,9 % |
 
 Con 120 meses de calentamiento, M1 siguió en efectivo en octubre y noviembre de 1987. Esos dos meses aportaron más de la mitad de la brecha logarítmica frente a los tres comparadores. El resto de los meses aportó un saldo positivo en los tres casos. El diagnóstico cuantifica la concentración de la ventaja dentro del desarrollo y conserva el episodio en la simulación.
+
+### Contraste de Sharpe con 120 meses
+
+El bloque inicial del notebook 14 repite el contraste directo sobre las cuatro cuentas vigentes de momentum. La hipótesis de referencia es que la diferencia de Sharpe anualizado entre M1 y cada comparador es cero. Se mantienen los 480 meses emparejados, el escenario central, el bootstrap de 5.000 réplicas con bloques de 12 meses y los intervalos bilaterales del 95 % por comparación. Un intervalo completamente por encima de cero respaldaría una ventaja frente a ese comparador. Los tramos por década sirven para describir el resultado. [Ledoit y Wolf, apartado 3.2.2](https://www.econ.uzh.ch/apps/workingpapers/wp/iewwp320.pdf)
+
+| Comparador | Sharpe del comparador | Diferencia M1 menos comparador | IC del 95 % | Valor p bilateral |
+|---|---:|---:|---:|---:|
+| Momentum original | 0,532 | +0,173 | [−0,228, +0,575] | 0,232 |
+| Veto bajista | 0,529 | +0,176 | [−0,246, +0,599] | 0,242 |
+| Ajuste por volatilidad | 0,531 | +0,174 | [−0,155, +0,504] | 0,189 |
+
+M1 obtuvo un Sharpe de 0,706 y las tres diferencias observadas fueron positivas. Los intervalos cruzan cero y abarcan mejoras y empeoramientos, por lo que la superioridad frente a los controles sigue siendo incierta. En el desglose, M1 obtuvo un Sharpe mayor que los tres comparadores en cada década, con diferencias más amplias en los años setenta y ochenta. El desglose mide Sharpe y el gráfico de 1987 mide la brecha acumulada de capital. Describen aspectos distintos de las mismas cuentas de desarrollo.
 
 ## Inventario de variantes
 

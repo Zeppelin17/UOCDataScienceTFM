@@ -43,6 +43,8 @@ El bloque de cuentas de M1 del 14 usa la referencia cronológica de 120 meses ya
 
 «DSR y PBO actualizados» del 14 usa las cuentas guardadas de M1, las predicciones de M2 con compuestos y la matriz de 47–48. Simula M2, amplía la comparación a 18 cuentas por regla y guarda cinco tablas `development_audited_*`. [Método y resultados](../docs/dsr_pbo.md#actualización-del-diagnóstico)
 
+«Contraste directo de Sharpe de momentum M1 con 120 meses» del 14 usa las cuentas guardadas de M1 y sus comparadores. Muestra las diferencias de Sharpe, sus intervalos del 95 % por comparación y el desglose por década. [Método y resultados](../docs/contraste_economico.md#contraste-de-sharpe-con-120-meses)
+
 El diagnóstico `00_diagnostico_fuentes.ipynb` funciona por separado. Revisa Shiller, doce industrias de French, Baa/Aaa de FRED y diarios de Yahoo `^GSPC`. Compara medias y cierres sobre una muestra común; los resultados brutos allí no incluyen RF, dividendos o costes. Reutiliza originales y guarda sus tablas en `outputs/diagnosis/` al ejecutar la última celda. No sustituye las tablas de 01–06.
 
 ## Guardado y reproducción
