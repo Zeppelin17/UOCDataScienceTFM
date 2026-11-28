@@ -12,10 +12,11 @@ from tfm.economics import DECISION_POLICY, REFERENCE_ECONOMIC_RESULTS
 from tfm.regime_m2 import KEYS, RESULT_NAMES as M2_RESULTS, VARIANT as M2_VARIANT
 from tfm.regime_reference import REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
 from tfm.screening import REGIME_MIN_HISTORY, RULES
-from tfm.selection_returns import FILTERS, RESULT_NAME, SELECTION_ALIASES
+from tfm.selection_returns import FILTERS, M1_POLICY, M2_POLICY, RESULT_NAME, SELECTION_ALIASES, UPDATED_RETURNS
 
 
 IN_MATRIX = "En la matriz existente"
+IN_UPDATED = "En la matriz ampliada"
 READY_ACCOUNT = "Cuenta comparable por incorporar"
 READY_PREDICTIONS = "Predicciones disponibles, cuenta pendiente"
 CPCV_ONLY = "Solo CPCV, sin cuenta cronológica"
@@ -116,7 +117,7 @@ def _new_coverage(root: Path, matrix: pd.DataFrame, origin: dict, completed: pd.
     return coverage
 
 
-def run_overfitting_audit(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+def run_overfitting_audit(root: Path, *, include_updated: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Verificar el registro y las salidas existentes sin ajustarlas ni recalcular métricas."""
     from tfm.data import read_result
 
@@ -136,6 +137,18 @@ def run_overfitting_audit(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             raise ValueError("La logística de diez variables no coincide con el último bloque registrado.")
     matrix, info = read_result(root, RESULT_NAME)
     coverage = _matrix_coverage(info, completed) | _new_coverage(root, matrix, info, completed)
+    updated_path = root / "data/processed" / f"{UPDATED_RETURNS}.parquet"
+    if include_updated and updated_path.is_file():
+        _, updated = read_result(root, UPDATED_RETURNS)
+        updated_policies = {REFERENCE_VARIANT: M1_POLICY, M2_VARIANT: M2_POLICY}
+        attempts = {"matrix": info["attempt"]}
+        for variant, policy in updated_policies.items():
+            if variant not in coverage:
+                raise ValueError("Repite el diagnóstico actualizado con las entradas vigentes.")
+            attempts[policy] = coverage[variant][2]
+        if updated.get("source_attempts") != attempts:
+            raise ValueError("Repite el diagnóstico actualizado con las entradas vigentes.")
+        coverage.update({variant: (IN_UPDATED, policy, attempts[policy]) for variant, policy in updated_policies.items()})
     trials["configuration"] = trials.variant.replace(SELECTION_ALIASES)
 
     records = []
@@ -148,15 +161,15 @@ def run_overfitting_audit(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
                         "ids": " / ".join(sorted(rows.variant.unique())),
                         "sources": " / ".join(sorted(rows.source.unique())), "attempts": len(rows),
                         "completed_attempts": len(finished), "status": status,
-                        "months": 480 if status in (IN_MATRIX, READY_ACCOUNT) else 0,
+                        "months": 480 if status in (IN_MATRIX, IN_UPDATED, READY_ACCOUNT) else 0,
                         "series": policy, "source_attempt": attempt})
     inventory = pd.DataFrame(records).sort_values(["rule", "status", "candidate"], ignore_index=True)
     summary = (inventory.assign(tested=inventory.completed_attempts.gt(0))
                .groupby("rule").agg(recorded=("configuration", "size"), tested=("tested", "sum"),
                                     attempts=("attempts", "sum"), completed_attempts=("completed_attempts", "sum")))
     summary["identifiers"] = trials.groupby("rule").variant.nunique()
-    for column, status in (("in_matrix", IN_MATRIX), ("ready_to_add", READY_ACCOUNT),
+    for column, status in (("in_matrix", IN_MATRIX), ("in_updated", IN_UPDATED), ("ready_to_add", READY_ACCOUNT),
                            ("forecast_only", READY_PREDICTIONS), ("cpcv_only", CPCV_ONLY)):
         summary[column] = inventory.status.eq(status).groupby(inventory.rule).sum()
-    summary["comparable_accounts"] = summary.in_matrix + summary.ready_to_add
+    summary["comparable_accounts"] = summary.in_matrix + summary.in_updated + summary.ready_to_add
     return summary.reset_index(), inventory

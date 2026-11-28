@@ -28,6 +28,10 @@ FILTERS = (*[f"L2_{name}" for name in LINEAR_VARIANTS], *REMOVAL_MODELS.values()
            *BLOCKS, *FOREST_VARIANTS, *BOOSTING_VARIANTS, "EBM_M1")
 REFERENCES = ("original", "bear", "volatility", "buy_and_hold", "cash")
 SELECTION_ALIASES = {ALL_FEATURES_VARIANT: BLOCK_VARIANTS["Con_regimen"]}
+M1_POLICY = "L2_M1_120"
+M2_POLICY = "L2_M2_compuestos_120"
+UPDATED_FILTERS = (*FILTERS, M1_POLICY, M2_POLICY)
+UPDATED_RETURNS = "development_audited_returns"
 
 
 def load_selection_inputs(root: Path) -> tuple:
@@ -117,7 +121,7 @@ def load_selection_inputs(root: Path) -> tuple:
     return signals, components, forecasts.reset_index(), parameters, saved_accounts, candidates, saved_report["attempt"]
 
 
-def validate_selection_returns(table: pd.DataFrame) -> None:
+def validate_selection_returns(table: pd.DataFrame, *, filters: tuple[str, ...] = FILTERS) -> None:
     """Verificar el rectángulo de cuentas y meses antes de publicar o leer."""
     required = {"rule", "role", "policy", "period", "net_return", "rf_return"}
     if (not required <= set(table) or set(table.rule) != set(RULES)
@@ -125,10 +129,10 @@ def validate_selection_returns(table: pd.DataFrame) -> None:
         raise ValueError("Se requieren las dos reglas, sus filtros y sus referencias.")
     risk_free = []
     for _, rows in table.groupby("rule"):
-        for role, expected in (("candidate", FILTERS), ("reference", REFERENCES)):
+        for role, expected in (("candidate", filters), ("reference", REFERENCES)):
             if set(rows.loc[rows.role.eq(role), "policy"]) != set(expected):
                 raise ValueError("El conjunto de series no coincide con el definido para DSR y PBO.")
-        _, rf = aligned_accounts(rows.rename(columns={"policy": "strategy"}), set(FILTERS) | set(REFERENCES))
+        _, rf = aligned_accounts(rows.rename(columns={"policy": "strategy"}), set(filters) | set(REFERENCES))
         risk_free.append(rf)
     if not np.array_equal(risk_free[0], risk_free[1]) or table.net_return.le(-1).any():
         raise ValueError("Las reglas deben compartir el efectivo y conservar capital positivo.")

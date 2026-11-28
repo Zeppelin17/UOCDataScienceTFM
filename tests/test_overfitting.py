@@ -10,8 +10,11 @@ import pytest
 
 from tfm.data import read_result, save_result
 from tfm.economic_validation import TEST_INTERVAL
-from tfm.overfitting import PBO_BLOCKS, RESULT_NAMES, combinatorial_pbo, deflated_sharpe
+from tfm.overfitting import PBO_BLOCKS, RESULT_NAMES, audited_dsr, combinatorial_pbo, deflated_sharpe
+from tfm.overfitting_update import UPDATED_RESULTS, extend_selection_returns
+from tfm.regime_m2 import RESULT_NAMES as M2_RESULTS
 from tfm.selection_returns import FILTERS, REFERENCES, RESULT_NAME
+from test_selection_returns import selection_inputs
 
 
 def test_dsr_uses_monthly_sharpe_and_accounts_for_correlated_trials():
@@ -34,6 +37,55 @@ def test_dsr_uses_monthly_sharpe_and_accounts_for_correlated_trials():
     equal_benchmarks = deflated_sharpe(uncorrelated)
     assert equal_benchmarks.trials_used.eq(2).all()
     np.testing.assert_array_equal(equal_benchmarks.dsr, equal_benchmarks.dsr_all_independent)
+
+
+def test_audited_dsr_uses_the_lower_count_and_one_monthly_sharpe_variance():
+    scipy = pytest.importorskip("scipy.stats")
+    a = np.tile([-.02, .02, -.02, .02], 4)
+    b = np.tile([-.02, -.02, .02, .02], 4)
+    rf = np.linspace(0, .005, len(a))
+    net = pd.DataFrame({"A": a + .01, "B": a + .02, "C": a + .005, "D": b + .007})
+    excess = net.sub(rf, axis=0)
+    result = audited_dsr(net, excess, registered_trials=5)
+    assert result.effective_average.eq(2.5).all()
+    np.testing.assert_allclose(result.effective_spectral, 1.6)
+    assert result.optimistic_trials.eq(2).all() and result.registered_trials.eq(5).all()
+    sharpe = excess.mean() / excess.std(ddof=1)
+    np.testing.assert_allclose(result.sharpe_variance_monthly, sharpe.var(ddof=1))
+    stderr = np.sqrt((1 - scipy.skew(excess) * sharpe
+                      + (scipy.kurtosis(excess, fisher=False) - 1) * sharpe**2 / 4) / (len(net) - 1))
+    for count, column in [(2, "dsr_upper"), (5, "dsr_lower")]:
+        factor = ((1 - np.euler_gamma) * scipy.norm.ppf(1 - 1 / count)
+                  + np.euler_gamma * scipy.norm.ppf(1 - 1 / (count * np.e)))
+        benchmark = sharpe.std(ddof=1) * factor
+        np.testing.assert_allclose(result[column], scipy.norm.cdf((sharpe - benchmark) / stderr))
+    assert (result.dsr_lower <= result.dsr_upper).all()
+    with pytest.raises(ValueError, match="alineadas"):
+        audited_dsr(net, excess.iloc[::-1], registered_trials=5)
+
+
+def test_updated_accounts_preserve_the_previous_matrix_and_invalidate_with_m2(tmp_path):
+    from tfm.selection_returns import M1_POLICY, M2_POLICY, build_selection_returns
+
+    signals, components, forecasts, parameters, accounts = selection_inputs()
+    previous = build_selection_returns(signals, components, forecasts, parameters, accounts)
+    forecasts["probability_m2"] = np.where(np.arange(len(forecasts)) % 3 == 0, .5, .6)
+    returns, metrics = extend_selection_returns(previous, accounts, forecasts, signals, components, parameters)
+    pd.testing.assert_frame_equal(returns.iloc[:len(previous)], previous, check_exact=True)
+    assert len(returns) == 22080
+    assert set(metrics.policy) == {M1_POLICY, M2_POLICY}
+    for rule in ("momentum", "reversal"):
+        expected = forecasts.strategy.eq(rule) & forecasts.probability_m2.gt(.5)
+        assert metrics.loc[metrics.rule.eq(rule) & metrics.policy.eq(M2_POLICY), "months_in_market"].item() == expected.sum()
+    save_result(tmp_path, RESULT_NAME, previous, {})
+    save_result(tmp_path, UPDATED_RESULTS[0], metrics, {})
+    save_result(tmp_path, UPDATED_RESULTS[1], returns, {})
+    pd.testing.assert_frame_equal(read_result(tmp_path, UPDATED_RESULTS[1])[0], returns, check_exact=True)
+    save_result(tmp_path, M2_RESULTS[0], forecasts, {})
+    for name in UPDATED_RESULTS[:2]:
+        with pytest.raises(ValueError, match="Faltan DSR y PBO actualizados"):
+            read_result(tmp_path, name)
+    pd.testing.assert_frame_equal(read_result(tmp_path, RESULT_NAME)[0], previous, check_exact=True)
 
 
 def test_pbo_matches_enumeration_and_uses_fixed_tie_break():

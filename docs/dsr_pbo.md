@@ -31,3 +31,43 @@ Los dos controles son diagnósticos del desarrollo. M1 de momentum y el bosque M
 En momentum, los filtros tienen Sharpes globales próximos y positivos. M1 tiene alta evidencia respecto al Sharpe nulo ajustado por selección. El PBO muestra que elegir el máximo de Sharpe entre estos filtros suele producir una posición relativa modesta al cambiar de meses, aunque casi siempre se mantiene Sharpe positivo en el complemento. El valor del contraste de Sharpe frente a la regla sin filtrar conserva su propia incertidumbre. En reversión, aunque el ganador conserva mejor su posición relativa, su Sharpe complementario suele ser negativo. El DSR del bosque M1 es bajo.
 
 Se guardan `development_dsr` (32 filas), `development_pbo` (dos) y `development_pbo_splits` (25.740), vinculados al intento de la matriz. Hubo un empate al elegir en reversión y ningún caso exactamente mediano en las dos reglas.
+
+## Actualización del diagnóstico
+
+El bloque inicial del notebook 14 incorpora las cuentas de M1 y M2 con 120 meses de calentamiento a las 16 variantes anteriores. La cuenta de M2 se simula con sus probabilidades cronológicas ya guardadas. Aplica el umbral estricto de 0,5 y los mismos costes, dividendos y retornos del efectivo, desde enero de 1950 hasta diciembre de 1989. El registro de la búsqueda cuenta 19 configuraciones por regla. Clustered MDA se evaluó mediante CPCV y queda representado en el recuento de la búsqueda.
+
+Para el DSR estimamos el número efectivo sobre la matriz de correlaciones de Pearson de los **retornos mensuales netos** de las cuentas disponibles. El método de correlación media calcula `1 + (M − 1) × (1 − ρ̄)` con la media fuera de la diagonal y limita el resultado a `M` si esa media es negativa. El método espectral pedido por el tutor calcula `(Σλᵢ)² / Σλᵢ²` con los autovalores de la misma matriz. El menor de los dos valores, redondeado hacia arriba como en el diagnóstico anterior, fija el extremo optimista. El total auditado fija el extremo conservador. [Bailey y López de Prado, ecuación (2) y apéndice A.3](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)
+
+En ambos extremos usamos la misma varianza muestral de los Sharpes mensuales en exceso del efectivo de las cuentas disponibles, con divisor `M − 1`. La cifra conservadora refleja la sensibilidad al recuento con esa dispersión observada. La dispersión que aportaría una cuenta cronológica de Clustered MDA sigue sin estimar. Usamos 0,95 como referencia para indicar si la lectura del DSR cambia entre extremos. Esta lectura se refiere al Sharpe nulo ajustado por selección. La comparación directa con la regla original y la concentración de la ventaja en 1987 se examinan por separado.
+
+El PBO vuelve a seleccionar por Sharpe en los mismos 16 bloques de 30 meses y compara el porcentaje por debajo de la mediana y el porcentaje con Sharpe negativo en el complemento. Calculamos ese resumen para los dos conjuntos, de 16 y 18 cuentas, con la misma convención para empates y rangos. [Bailey et al., algoritmo 2.3](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+
+### Resultados sobre 18 cuentas por regla
+
+Momentum M2 obtuvo un 11,03 % anual neto con Sharpe 0,714. M1 obtuvo 10,95 % y 0,706. La caída máxima pasó del 15,04 % con M1 al 14,02 % con M2. En reversión, M2 obtuvo 3,44 % anual y Sharpe −0,310, frente al 3,64 % y −0,243 de M1. Ambos quedaron por debajo del efectivo, que obtuvo 5,20 % anual. El incremento descriptivo de momentum se interpreta junto a la menor AUC de M2 en las dos validaciones.
+
+| Regla | Correlación media | N por correlación media | N por autovalores | N optimista aplicado | N conservador |
+|---|---:|---:|---:|---:|---:|
+| Momentum | 0,8593 | 3,392 | 1,314 | 2 | 19 |
+| Reversión | 0,6026 | 7,756 | 2,183 | 3 | 19 |
+
+| Regla y filtro | Sharpe anualizado | DSR conservador | DSR optimista |
+|---|---:|---:|---:|
+| Momentum M1 · 120 meses | 0,706 | 0,999931 | 0,999985 |
+| Momentum M2 · compuestos | 0,714 | 0,999942 | 0,999987 |
+| Reversión RF_M1 | 0,029 | 0,086439 | 0,301540 |
+| Reversión M1 · 120 meses | −0,243 | 0,000459 | 0,008068 |
+| Reversión M2 · compuestos | −0,310 | 0,000018 | 0,000867 |
+
+La lectura frente a 0,95 es la misma en ambos extremos para todas las cuentas. Los 18 filtros de momentum quedan por encima en ambos extremos. Los 18 de reversión quedan por debajo.
+
+| Regla | Cuentas | PBO | Ganador con Sharpe negativo en el complemento |
+|---|---:|---:|---:|
+| Momentum | 16 | 60,85 % | 0,05 % |
+| Momentum | 18 | 60,92 % | 0,05 % |
+| Reversión | 16 | 25,06 % | 61,50 % |
+| Reversión | 18 | 22,33 % | 61,51 % |
+
+En momentum, la elección del máximo Sharpe cae por debajo de la mediana en el complemento en aproximadamente seis de cada diez divisiones, aunque el Sharpe complementario casi siempre es positivo. En reversión, la posición relativa del ganador se mantiene con más frecuencia, pero en alrededor de seis de cada diez divisiones su Sharpe es negativo en el complemento. Las divisiones comparten meses. Ambos resultados describen la búsqueda en el periodo de desarrollo.
+
+Las cinco tablas `development_audited_*` guardan la comparación económica de M1 y M2, las series ampliadas, las horquillas del DSR, el PBO de ambos conjuntos y el detalle de las 12.870 divisiones por regla del conjunto ampliado. Los informes enlazan los intentos que produjeron las entradas y consignan la cobertura de 18 de 19 configuraciones.

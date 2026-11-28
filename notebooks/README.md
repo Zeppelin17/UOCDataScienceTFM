@@ -41,6 +41,8 @@ El bloque de cuentas de M1 del 14 usa la referencia cronológica de 120 meses ya
 
 «Inventario para DSR y PBO» del 14 comprueba el registro de intentos y las cuentas comparables de 1950–1989. Se ejecuta por separado con la matriz de 47–48 guardada y lee las cuentas y predicciones de 120 meses disponibles. [Auditoría](../docs/series_dsr_pbo.md#auditoría-del-registro-y-las-cuentas)
 
+«DSR y PBO actualizados» del 14 usa las cuentas guardadas de M1, las predicciones de M2 con compuestos y la matriz de 47–48. Simula M2, amplía la comparación a 18 cuentas por regla y guarda cinco tablas `development_audited_*`. [Método y resultados](../docs/dsr_pbo.md#actualización-del-diagnóstico)
+
 El diagnóstico `00_diagnostico_fuentes.ipynb` funciona por separado. Revisa Shiller, doce industrias de French, Baa/Aaa de FRED y diarios de Yahoo `^GSPC`. Compara medias y cierres sobre una muestra común; los resultados brutos allí no incluyen RF, dividendos o costes. Reutiliza originales y guarda sus tablas en `outputs/diagnosis/` al ejecutar la última celda. No sustituye las tablas de 01–06.
 
 ## Guardado y reproducción

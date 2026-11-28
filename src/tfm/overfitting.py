@@ -40,10 +40,7 @@ def _expected_max_sharpe(sharpe_std: float, trials: int) -> float:
     )
 
 
-def deflated_sharpe(excess: pd.DataFrame) -> pd.DataFrame:
-    """Calcular el DSR mensual con el número efectivo y con todos los ensayos."""
-    values = _checked_returns(excess)
-    months, trials = values.shape
+def _sharpe_statistics(values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     sharpe = values.mean(axis=0) / values.std(axis=0, ddof=1)
     centered = values - values.mean(axis=0)
     standardized = centered / np.sqrt((centered**2).mean(axis=0))
@@ -52,7 +49,15 @@ def deflated_sharpe(excess: pd.DataFrame) -> pd.DataFrame:
     sampling_variance = 1 - skewness * sharpe + (kurtosis - 1) * sharpe**2 / 4
     if (sampling_variance <= 0).any():
         raise ValueError("El error estándar del Sharpe no es estimable.")
-    error = np.sqrt(sampling_variance / (months - 1))
+    error = np.sqrt(sampling_variance / (len(values) - 1))
+    return sharpe, skewness, kurtosis, error
+
+
+def deflated_sharpe(excess: pd.DataFrame) -> pd.DataFrame:
+    """Calcular el DSR mensual con el número efectivo y con todos los ensayos."""
+    values = _checked_returns(excess)
+    months, trials = values.shape
+    sharpe, skewness, kurtosis, error = _sharpe_statistics(values)
     pairs = np.corrcoef(values, rowvar=False)[np.triu_indices(trials, k=1)]
     mean_correlation = float(pairs.mean())
     effective_trials = 1 + (trials - 1) * (1 - float(np.clip(mean_correlation, 0, 1)))
@@ -68,6 +73,44 @@ def deflated_sharpe(excess: pd.DataFrame) -> pd.DataFrame:
         "independent_benchmark_annualized": independent_benchmark * ANNUAL_SCALE,
         "dsr": [NORMAL.cdf(float(z)) for z in (sharpe - benchmark) / error],
         "dsr_all_independent": [NORMAL.cdf(float(z)) for z in (sharpe - independent_benchmark) / error]})
+
+
+DSR_THRESHOLD = .95
+
+
+def audited_dsr(net: pd.DataFrame, excess: pd.DataFrame, *, registered_trials: int) -> pd.DataFrame:
+    """Mantener fija la varianza muestral de los Sharpes en ambos extremos."""
+    values = _checked_returns(excess)
+    net_values = _checked_returns(net)
+    months, available = values.shape
+    if (not net.index.equals(excess.index) or not net.columns.equals(excess.columns)
+            or registered_trials < available):
+        raise ValueError("Las series netas y de exceso deben estar alineadas y cubiertas por el registro.")
+
+    correlation = np.corrcoef(net_values, rowvar=False)
+    mean_correlation = float(correlation[np.triu_indices(available, k=1)].mean())
+    average_count = 1 + (available - 1) * (1 - float(np.clip(mean_correlation, 0, 1)))
+    eigenvalues = np.linalg.eigvalsh(correlation)
+    spectral_count = float(np.clip(eigenvalues.sum()**2 / (eigenvalues @ eigenvalues), 1, available))
+    effective = min(average_count, spectral_count)
+    optimistic_trials = ceil(round(effective, 12))
+
+    sharpe, skewness, kurtosis, error = _sharpe_statistics(values)
+    sharpe_variance = float(sharpe.var(ddof=1))
+    optimistic = _expected_max_sharpe(sqrt(sharpe_variance), optimistic_trials)
+    conservative = _expected_max_sharpe(sqrt(sharpe_variance), registered_trials)
+    upper = np.array([NORMAL.cdf(float(z)) for z in (sharpe - optimistic) / error])
+    lower = np.array([NORMAL.cdf(float(z)) for z in (sharpe - conservative) / error])
+    verdict = np.select([lower >= DSR_THRESHOLD, upper < DSR_THRESHOLD],
+                        ["above_in_both", "below_in_both"], default="depends_on_count")
+    return pd.DataFrame({"policy": net.columns.tolist(), "months": months, "accounts": available,
+        "registered_trials": registered_trials, "mean_net_correlation": mean_correlation,
+        "effective_average": average_count, "effective_spectral": spectral_count,
+        "optimistic_trials": optimistic_trials, "sharpe_annualized": sharpe * ANNUAL_SCALE,
+        "sharpe_variance_monthly": sharpe_variance, "skewness": skewness, "kurtosis": kurtosis,
+        "optimistic_benchmark_annualized": optimistic * ANNUAL_SCALE,
+        "conservative_benchmark_annualized": conservative * ANNUAL_SCALE,
+        "dsr_lower": lower, "dsr_upper": upper, "verdict": verdict})
 
 
 def _block_sharpe(membership: np.ndarray, totals: np.ndarray, squares: np.ndarray, months: int) -> np.ndarray:
