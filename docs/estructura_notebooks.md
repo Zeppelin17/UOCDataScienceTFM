@@ -1,6 +1,6 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo: los siete cuadernos indicados aún no se han creado mediante consolidación. Los notebooks actuales 00–14 siguen siendo los ejecutables. Se reorganizarán cuando se estabilice el modelado, conservando cálculos, resultados y explicaciones útiles.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los notebooks actuales 00–14 siguen siendo los ejecutables de desarrollo. El ensayo del recorrido final está en `evaluacion_final.ipynb`. La consolidación conservará cálculos, resultados y explicaciones útiles.
 
 ## Siete preguntas, siete cuadernos
 
@@ -14,7 +14,7 @@ Los nombres siguientes son los previstos para la entrega, no rutas de archivos q
 | `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | 09. |
 | `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | 10, 11, 14 y sus próximas ampliaciones. |
 | `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | 12–13 y ampliaciones pendientes. |
-| `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado, comparación de referencias, subperiodos, comprobación del mapa de regímenes y conclusiones. | Pendiente. |
+| `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado y comparación de referencias por subperiodos. | `evaluacion_final.ipynb` ensaya el procedimiento dentro del desarrollo. |
 
 El diagnóstico de Yahoo se integra como contraste de fuentes en el primer cuaderno; no se convierte en una segunda serie principal ni se empalma con Shiller. Su descarga seguirá siendo complementaria y no necesaria para entrenar el filtro.
 

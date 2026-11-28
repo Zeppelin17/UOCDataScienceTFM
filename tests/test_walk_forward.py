@@ -212,7 +212,7 @@ def test_notebook_without_cpcv_inputs_and_result_dependencies(tmp_path, monkeypa
                 "forest-economics", "momentum-shadows", "economic-validation", "selection-returns", "overfitting",
                 "momentum-capital-gap", "reference-120", "regime-compounds-120", "regime-m2-120", "economics-120",
                 "overfitting-audit", "overfitting-updated", "paired-sharpe-120",
-                "momentum-shadows-120", "momentum-exposure"}
+                "momentum-shadows-120", "momentum-exposure", "development-delivery"}
     for cell in notebook["cells"]:
         if separate & set(cell.get("metadata", {}).get("tags", [])):
             continue  # Las ampliaciones tienen sus propios recorridos de prueba.

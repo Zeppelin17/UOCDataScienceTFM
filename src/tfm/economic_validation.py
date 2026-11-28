@@ -51,11 +51,12 @@ def sharpe_and_influence(excess: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def paired_sharpe_test(excess: np.ndarray, *, block_months: int = BLOCK_MONTHS,
-                       repetitions: int = BOOTSTRAP_REPETITIONS) -> dict:
+                       repetitions: int = BOOTSTRAP_REPETITIONS, allow_partial: bool = False) -> dict:
     """Bootstrap circular studentizado de la diferencia de Sharpe (Ledoit–Wolf adaptado)."""
     excess = np.asarray(excess, dtype=float)
     if (excess.ndim != 2 or excess.shape[1] != 2 or not np.isfinite(excess).all()
-            or block_months < 2 or len(excess) % block_months or len(excess) // block_months < 2
+            or block_months < 2 or len(excess) // block_months < 2
+            or (not allow_partial and len(excess) % block_months)
             or repetitions < 1):
         raise ValueError("Se requieren dos series finitas emparejadas y bloques completos.")
     n = len(excess)
@@ -72,16 +73,21 @@ def paired_sharpe_test(excess: np.ndarray, *, block_months: int = BLOCK_MONTHS,
 
     rng = np.random.default_rng(SEED)
     statistics = []
+    block_count = (n + block_months - 1) // block_months
     for first in range(0, repetitions, 250):
         size = min(250, repetitions - first)
-        starts = rng.integers(n, size=(size, n // block_months, 1))
+        starts = rng.integers(n, size=(size, block_count, 1))
         indices = (starts + np.arange(block_months)) % n
-        draws = excess[indices.reshape(size, n)]
+        draws = excess[indices.reshape(size, -1)[:, :n]]
         # Cada repetición conserva las parejas y permite el empalme circular.
         draw_sharpe, draw_influence = sharpe_and_influence(draws)
-        draw_score = (draw_influence[..., 0] - draw_influence[..., 1]).reshape(indices.shape)
-        block_sums = draw_score.sum(axis=-1)
-        draw_error = np.sqrt((block_sums**2).mean(axis=-1) / (n * block_months))
+        draw_score = draw_influence[..., 0] - draw_influence[..., 1]
+        if n % block_months:
+            block_sums = np.add.reduceat(draw_score, np.arange(0, n, block_months), axis=1)
+            draw_error = np.sqrt((block_sums**2).sum(axis=-1)) / n
+        else:
+            block_sums = draw_score.reshape(indices.shape).sum(axis=-1)
+            draw_error = np.sqrt((block_sums**2).mean(axis=-1) / (n * block_months))
         if (draw_error <= 1e-12).any():
             raise ValueError("Hay réplicas con un error estándar de la diferencia no estimable.")
         statistics.extend(np.abs(draw_sharpe[:, 0] - draw_sharpe[:, 1] - delta) / draw_error)

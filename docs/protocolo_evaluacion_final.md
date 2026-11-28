@@ -27,3 +27,9 @@ Protocolo fijado el 28 de noviembre de 2026 con la evidencia de desarrollo hasta
 Las 18 cuentas comparables del desarrollo y las 19 configuraciones auditadas respaldan la horquilla del DSR y el PBO previo a la selección. El control retrospectivo de igual exposición media se interpreta en el desarrollo. Los parámetros, la selección, el umbral y los comparadores quedan fijados antes de abrir el periodo reservado. Se realizará una sola evaluación final con los reajustes anuales programados. Los resultados solo se usarán para evaluar el procedimiento ya fijado.
 
 Antes de acordar la separación temporal se consultaron datos de SPY de 1993–2020 para auditorías de datos y una comparación descriptiva de comprar y mantener. La selección del filtro se ha basado en el desarrollo hasta 1989. Esta exposición previa y la limitación de los precios medios de Shiller se declaran al presentar los resultados finales.
+
+## Ensayo antes de la evaluación
+
+El notebook `evaluacion_final.ipynb` reproduce el procedimiento en el tramo enero de 1980–octubre de 1989. Parte de las tablas mensuales de desarrollo antes de la transformación causal y vuelve a calcular las señales de precio, los componentes, las etiquetas, los ajustes de M1 y las nueve cuentas. El contraste emparejado comprueba también el caso con un último bloque de menos de doce meses. Los resultados del ensayo sirven para verificar el código.
+
+La prueba temporal compara el recorrido largo con un recorte de todas sus entradas en octubre de 1984. Deben coincidir las variables transformadas, las etiquetas, las probabilidades y las decisiones hasta el corte, y las cuentas hasta el mes anterior a la liquidación. La ruta de ensayo solo admite fechas hasta diciembre de 1989. La preparación de fuentes y la habilitación del periodo reservado se harán al autorizar la ejecución.

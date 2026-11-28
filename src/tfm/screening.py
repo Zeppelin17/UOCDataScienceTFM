@@ -72,9 +72,12 @@ def transform_feature_series(series: pd.Series, *, min_history: int = MIN_HISTOR
     return z, terciles, exclusions
 
 
-def transform_features(features: pd.DataFrame, *, min_history: int = MIN_HISTORY) -> tuple[pd.DataFrame, dict]:
+def transform_features(features: pd.DataFrame, *, min_history: int = MIN_HISTORY,
+                       end: str = END) -> tuple[pd.DataFrame, dict]:
     """Estadísticos de x anteriores a cada fila; nunca usar su valor actual ni y."""
-    months = pd.period_range(START, END, freq="M")
+    if not START <= end <= END:
+        raise ValueError("El corte de transformación debe estar dentro del desarrollo.")
+    months = pd.period_range(START, end, freq="M")
     required = {"asset", "target_period", "decision_period", "price_source_period",
                 "context_source_period", *FEATURE_COLUMNS}
     if (not required <= set(features) or features.target_period.tolist() != months.astype(str).tolist()
@@ -82,7 +85,7 @@ def transform_features(features: pd.DataFrame, *, min_history: int = MIN_HISTORY
             or features.price_source_period.tolist() != (months - 1).astype(str).tolist()
             or features.context_source_period.tolist() != (months - 2).astype(str).tolist()
             or not features.asset.eq(INSTRUMENT).all()):
-        raise ValueError("Se requieren características alineadas de 1927–1989; ejecuta el notebook 07.")
+        raise ValueError("Se requieren características alineadas con el calendario de desarrollo; ejecuta el notebook 07.")
     result = features[["asset", "target_period", "decision_period", "price_source_period",
                        "context_source_period"]].reset_index(drop=True).copy()
     reasons = [[] for _ in months]

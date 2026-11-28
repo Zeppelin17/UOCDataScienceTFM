@@ -38,16 +38,19 @@ ACCOUNT_LABELS = {"buy_and_hold": "Comprar y mantener", "cash": "Efectivo",
 
 
 def build_economic_decisions(signals: pd.DataFrame, predictions: pd.DataFrame, *, rules: tuple[str, ...] = RULES,
-                             model_probabilities: dict[str, str] | None = None) -> pd.DataFrame:
+                             model_probabilities: dict[str, str] | None = None,
+                             interval: tuple[str, str] = (f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12")) -> pd.DataFrame:
     """Una fila por mes, regla y filtro; ausencia de pronóstico activo es error."""
     models = MODEL_PROBABILITIES if model_probabilities is None else model_probabilities
     if not rules or len(set(rules)) != len(rules) or not set(rules) <= set(RULES) or not models:
         raise ValueError("Se necesitan modelos de probabilidad y reglas de inversión válidas.")
-    months = pd.period_range(f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12", freq="M")
+    months = pd.period_range(*interval, freq="M")
+    if months.empty or months[0].month != 1 or months[-1].year > LAST_TEST_YEAR:
+        raise ValueError("Las decisiones requieren un intervalo de desarrollo que comience en enero.")
     required = {"target_period", "decision_period", "momentum_signal", "reversal_signal"}
     if (not required <= set(signals) or signals.target_period.tolist() != months.astype(str).tolist()
             or signals.decision_period.tolist() != (months-1).astype(str).tolist()):
-        raise ValueError("Las decisiones requieren todos los meses de 1950–1989, ordenados y sin huecos.")
+        raise ValueError("Las decisiones requieren todos los meses del intervalo, ordenados y sin huecos.")
     fields = {"strategy", "target_period", "split_id", "test_year", *models.values()}
     if not fields <= set(predictions) or predictions.duplicated(["strategy", "target_period"]).any():
         raise ValueError("Se necesita una predicción cronológica única por señal activa.")
@@ -61,7 +64,7 @@ def build_economic_decisions(signals: pd.DataFrame, predictions: pd.DataFrame, *
         raise ValueError("Falta o sobra una predicción para las señales activas; no se ha convertido en efectivo.") from exc
     years = pd.PeriodIndex(predictions.target_period, freq="M").year
     if (not np.array_equal(predictions.test_year, years)
-            or not np.array_equal(predictions.split_id, years-FIRST_TEST_YEAR+1)):
+            or not np.array_equal(predictions.split_id, years-months[0].year+1)):
         raise ValueError("Las probabilidades no corresponden a los años walk-forward previstos.")
     for column in models.values():
         values = predictions[column]
@@ -106,16 +109,22 @@ def compare_economic_metrics(metrics: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
-def _simulate_economic_accounts(monthly: pd.DataFrame, signals: pd.DataFrame, components: pd.DataFrame,
-                                predictions: pd.DataFrame, parameters: dict, models: dict[str, str]) -> tuple:
-    decisions = build_economic_decisions(signals, predictions, model_probabilities=models)
+def simulate_economic_references(monthly: pd.DataFrame, signals: pd.DataFrame,
+                                 components: pd.DataFrame, parameters: dict) -> pd.DataFrame:
+    """Cuentas de las reglas, sus controles, comprar y mantener y efectivo."""
     original = simulate_simple_comparison(components, signals, monthly, parameters, RISK_PARAMETERS)
     # Conservar las columnas contables del motor, sin mezclar sus contextos auxiliares.
     empty_signals = signals.copy()
     empty_signals[["momentum_signal", "reversal_signal"]] = 0
-    cash = simulate_baselines(components, empty_signals, parameters).loc[lambda t: t.strategy.eq("momentum")].copy()
+    cash = simulate_baselines(components, empty_signals, parameters, strategies=("momentum",))
     cash["strategy"] = "cash"
-    accounts = [original.loc[original.strategy.isin(ACCOUNT_LABELS), cash.columns], cash]
+    return pd.concat([original.loc[original.strategy.isin(ACCOUNT_LABELS), cash.columns], cash], ignore_index=True)
+
+
+def _simulate_economic_accounts(monthly: pd.DataFrame, signals: pd.DataFrame, components: pd.DataFrame,
+                                predictions: pd.DataFrame, parameters: dict, models: dict[str, str]) -> tuple:
+    decisions = build_economic_decisions(signals, predictions, model_probabilities=models)
+    accounts = [simulate_economic_references(monthly, signals, components, parameters)]
     for model in models:
         filtered = signals.copy()
         for rule in RULES:

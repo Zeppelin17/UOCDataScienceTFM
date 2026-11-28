@@ -84,17 +84,17 @@ def build_temporal_splits(*, calendar_start: str = START) -> tuple[pd.DataFrame,
     return pd.concat(frames, ignore_index=True), report
 
 
-def prepare_validation_samples(features: pd.DataFrame, labels: pd.DataFrame, *, min_history: int = MIN_HISTORY
-                               ) -> tuple[pd.DataFrame, dict]:
+def prepare_validation_samples(features: pd.DataFrame, labels: pd.DataFrame, *,
+                               min_history: int = MIN_HISTORY, end: str = END) -> tuple[pd.DataFrame, dict]:
     """Conservar el calendario por regla; separar pertenencia temporal de cobertura.
 
     No leer resultados del cribado. La preparación causal fija usa covariables
     pasadas, no las etiquetas ni la asignación de bloques de validación.
     """
-    transformed, preparation = transform_features(features, min_history=min_history)
+    transformed, preparation = transform_features(features, min_history=min_history, end=end)
     required = {"asset", "strategy", "target_period", "decision_period", "label_end_period", "label",
                 "label_no_transaction_cost", "has_signal", "features_ready", "training_ready", *FEATURE_COLUMNS}
-    months = pd.period_range(START, END, freq="M")
+    months = pd.period_range(START, end, freq="M")
     if (not required <= set(labels) or len(labels) != 2 * len(months)
             or set(labels.strategy) != set(RULES) or not labels.asset.eq(INSTRUMENT).all()
             or not labels.label_end_period.equals(labels.target_period)):

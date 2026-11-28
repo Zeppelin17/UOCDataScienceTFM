@@ -47,6 +47,10 @@ El bloque de cuentas de M1 del 14 usa la referencia cronológica de 120 meses ya
 
 «Sombras predictivas de momentum M1 con 120 meses» del 14 contrasta la AUC de M1 en el CPCV completo con la de 558 rotaciones. La segunda celda permite leer las dos salidas ya guardadas. «Momentum a igual exposición media y con distintos costes» del 14 compara el filtro con un control escalado usando las señales cronológicas guardadas. [Sombras](../docs/sombras_momentum_m1.md#sombras-con-120-meses) · [Exposición y costes](../docs/contraste_economico.md#control-de-exposición-y-costes)
 
+«Tablas de entrega del desarrollo» del 14 reúne el cribado, la escalera M0–M3, las cuentas y el DSR/PBO. Exporta el registro y las series enlazadas en dos CSV a `outputs/entrega/`. Se ejecuta con las salidas guardadas de desarrollo.
+
+`evaluacion_final.ipynb` ensaya el procedimiento de la evaluación con las entradas de 01 → 02 → 07 → 08. El tramo de ensayo es 1980–1989. Verifica la purga y reproduce las variables, probabilidades y decisiones al acortar la muestra. [Protocolo de la evaluación](../docs/protocolo_evaluacion_final.md)
+
 El diagnóstico `00_diagnostico_fuentes.ipynb` funciona por separado. Revisa Shiller, doce industrias de French, Baa/Aaa de FRED y diarios de Yahoo `^GSPC`. Compara medias y cierres sobre una muestra común; los resultados brutos allí no incluyen RF, dividendos o costes. Reutiliza originales y guarda sus tablas en `outputs/diagnosis/` al ejecutar la última celda. No sustituye las tablas de 01–06.
 
 ## Guardado y reproducción
