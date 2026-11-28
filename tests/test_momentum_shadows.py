@@ -10,9 +10,27 @@ pytest.importorskip("sklearn")
 
 from tfm.cpcv_regime import RESULT_NAMES as CPCV_RESULTS, evaluate_cpcv_candidate
 from tfm.data import read_result, save_result
-from tfm.momentum_shadows import RESULT_NAMES, run_momentum_shadows
+from tfm.momentum_shadows import RESULT_NAMES, compare_reference_shadows, run_momentum_shadows
 from tfm.validation import build_temporal_splits
 from test_logistic import PARAMETERS, fixture_samples
+
+
+def test_current_gate_uses_auc_instead_of_log_loss_and_needs_all_shadows():
+    baseline = pd.DataFrame({"aggregation": "monthly_mean", "strategy": "momentum", "status": "completed",
+                             "model": ["logistic", "naive"], "examples": 405,
+                             "auc": [.59, .45], "log_loss": [.68, .67]})
+    shadows = pd.DataFrame({"strategy": "momentum", "status": "completed", "shift_months": [36, 37],
+                            "auc": [.54, .56], "log_loss": [.65, .66], "log_loss_improvement": [.02, .01]})
+    comparison, _ = compare_reference_shadows(shadows, baseline, [36, 37])
+    assert comparison.meets_operational_criterion.item()
+    assert comparison.auc_threshold_95.item() == .56
+    assert not comparison.beats_naive_log_loss.item()
+    shadows.loc[1, "auc"] = .59
+    comparison, _ = compare_reference_shadows(shadows, baseline, [36, 37])
+    assert not comparison.meets_operational_criterion.item()
+    comparison, _ = compare_reference_shadows(shadows.iloc[:1], baseline, [36, 37])
+    assert not comparison.comparison_available.item()
+    assert pd.isna(comparison.meets_operational_criterion.item())
 
 
 def test_notebook_pairs_shadows_with_the_saved_cpcv_candidate(tmp_path, monkeypatch):

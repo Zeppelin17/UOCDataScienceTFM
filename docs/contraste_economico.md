@@ -69,6 +69,19 @@ El bloque inicial del notebook 14 repite el contraste directo sobre las cuatro c
 
 M1 obtuvo un Sharpe de 0,706 y las tres diferencias observadas fueron positivas. Los intervalos cruzan cero y abarcan mejoras y empeoramientos, por lo que la superioridad frente a los controles sigue siendo incierta. En el desglose, M1 obtuvo un Sharpe mayor que los tres comparadores en cada década, con diferencias más amplias en los años setenta y ochenta. El desglose mide Sharpe y el gráfico de 1987 mide la brecha acumulada de capital. Describen aspectos distintos de las mismas cuentas de desarrollo.
 
+### Control de exposición y costes
+
+El control exploratorio invierte el 84,29 % del capital después de negociar en cada uno de los 331 meses con señal de momentum. La fracción procede de las 279 señales aceptadas por M1 y equipara ambas exposiciones medias objetivo al 58,13 % en los 480 meses. El control usa todo el desarrollo para fijar esa fracción. La comparación mantiene fechas, dividendos y reglas contables. Se verificó que el escenario central reproduce las cuentas originales de momentum y M1.
+
+| Comisión | Sharpe original | Sharpe a igual exposición | Sharpe M1 |
+|---|---:|---:|---:|
+| 0,00 % | 0,5413 | 0,5413 | 0,7307 |
+| 0,10 % | 0,5322 | 0,5319 | 0,7057 |
+| 0,25 % | 0,5185 | 0,5177 | 0,6678 |
+| 0,50 % | 0,4954 | 0,4938 | 0,6040 |
+
+Con la comisión central, el control obtuvo un 9,36 % anual neto y M1 un 10,95 %, con volatilidades anualizadas del 7,81 % y el 7,90 %. La rotación anual fue el 74,24 % del capital en el control, el 85,03 % en la regla original y el 199,90 % en M1. M1 mantuvo una ventaja descriptiva en los cuatro escenarios. Esto aporta evidencia a favor de la selección de meses dentro de la muestra de desarrollo. Las cuentas tienen patrones de exposición y negociación distintos. Se interpreta junto a la concentración de la brecha en 1987 y la incertidumbre de los contrastes directos de Sharpe.
+
 ## Inventario de variantes
 
 El inventario recoge los identificadores registrados por regla en el desarrollo y reúne sus intentos. Cada serie publicada se enlaza con el intento de predicción de la logística o con el lote del bosque. Las repeticiones con la misma variante, las comprobaciones CPCV de candidatos cronológicos, los años de reajuste y las sombras aportan resultados a sus respectivas pruebas sin aumentar el número de identificadores de candidatos. M0 y los comparadores fijos siguen en las cuentas como referencias.

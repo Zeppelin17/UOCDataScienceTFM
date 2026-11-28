@@ -45,6 +45,8 @@ El bloque de cuentas de M1 del 14 usa la referencia cronológica de 120 meses ya
 
 «Contraste directo de Sharpe de momentum M1 con 120 meses» del 14 usa las cuentas guardadas de M1 y sus comparadores. Muestra las diferencias de Sharpe, sus intervalos del 95 % por comparación y el desglose por década. [Método y resultados](../docs/contraste_economico.md#contraste-de-sharpe-con-120-meses)
 
+«Sombras predictivas de momentum M1 con 120 meses» del 14 contrasta la AUC de M1 en el CPCV completo con la de 558 rotaciones. La segunda celda permite leer las dos salidas ya guardadas. «Momentum a igual exposición media y con distintos costes» del 14 compara el filtro con un control escalado usando las señales cronológicas guardadas. [Sombras](../docs/sombras_momentum_m1.md#sombras-con-120-meses) · [Exposición y costes](../docs/contraste_economico.md#control-de-exposición-y-costes)
+
 El diagnóstico `00_diagnostico_fuentes.ipynb` funciona por separado. Revisa Shiller, doce industrias de French, Baa/Aaa de FRED y diarios de Yahoo `^GSPC`. Compara medias y cierres sobre una muestra común; los resultados brutos allí no incluyen RF, dividendos o costes. Reutiliza originales y guarda sus tablas en `outputs/diagnosis/` al ejecutar la última celda. No sustituye las tablas de 01–06.
 
 ## Guardado y reproducción

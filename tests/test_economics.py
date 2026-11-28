@@ -14,6 +14,7 @@ from tfm.regime_reference import REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
 from tfm.sources.shiller import INSTRUMENT
 from tfm.walk_forward import M3_COLUMNS, SIGNAL_COLUMNS, INTERACTION_RESULTS, INTERACTION_VARIANT, REGIME_VARIANT
 from tfm.logistic import MODEL_PARAMETERS
+from tfm.momentum_exposure import compare_momentum_exposure
 
 
 PARAMETERS = {"initial_capital": 100., "transaction_cost_rate": .001,
@@ -43,6 +44,22 @@ def economic_inputs():
     predictions = pd.concat(parts, ignore_index=True)
     predictions.loc[:2, "probability_logistic"] = [.5, .5000001, .2]
     return monthly, signals, components, predictions, PARAMETERS.copy(), {"M0_M1": "a", "M2": "b", "M3": "c"}
+
+
+def test_momentum_control_matches_exposure_with_fixed_decisions_across_fees():
+    monthly, signals, components, predictions, parameters, _ = economic_inputs()
+    tables, _ = evaluate_economics(monthly, signals, components, predictions, parameters)
+    accounts = tables[RESULT_NAMES[1]]
+    comparison = compare_momentum_exposure(signals, components, predictions, accounts, parameters)
+    exposure = comparison.pivot(index="transaction_cost_rate", columns="strategy", values="mean_exposure")
+    assert exposure.index.tolist() == [0., .001, .0025, .005]
+    np.testing.assert_allclose(exposure.momentum_matched, exposure.momentum_m1, rtol=0, atol=1e-12)
+    assert exposure.momentum_m1.nunique() == 1
+    assert (exposure.momentum > exposure.momentum_matched).all()
+    changed = accounts.copy()
+    changed.loc[changed.strategy.eq("momentum_m1"), "net_return"] += .01
+    with pytest.raises(ValueError, match="reproducir las cuentas guardadas"):
+        compare_momentum_exposure(signals, components, predictions, changed, parameters)
 
 
 def test_fixed_gate_cash_and_continuous_account_with_costs():

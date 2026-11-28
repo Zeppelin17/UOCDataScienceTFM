@@ -277,8 +277,8 @@ def run_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
             "inventory": build_candidate_inventory(read_candidate_attempts(root), published)}
 
 
-def run_reference_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
-    """Repetir el contraste con las cuentas vigentes de M1 con 120 meses de calentamiento."""
+def load_reference_economic_accounts(root: Path) -> tuple[pd.DataFrame, dict]:
+    """Leer cuentas de M1 con 120 meses verificando su referencia y sus supuestos."""
     from tfm.data import read_result
 
     accounts, report = read_result(root, REFERENCE_ECONOMIC_RESULTS[1])
@@ -291,6 +291,12 @@ def run_reference_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
             or any(report.get(key) != value for key, value in expected.items())
             or not reference.get("parameters") or report.get("parameters") != reference["parameters"]):
         raise ValueError("Vuelve a ejecutar las cuentas de M1 con 120 meses con la referencia y los costes vigentes.")
+    return accounts, report
+
+
+def run_reference_economic_validation(root: Path) -> dict[str, pd.DataFrame]:
+    """Repetir el contraste con las cuentas vigentes de M1 con 120 meses de calentamiento."""
+    accounts, _ = load_reference_economic_accounts(root)
     momentum = accounts.loc[accounts.strategy.isin(SHARPE_ACCOUNTS)]
     returns, risk_free = aligned_accounts(momentum, set(SHARPE_ACCOUNTS))
     return _compare_momentum_sharpe(returns, risk_free)

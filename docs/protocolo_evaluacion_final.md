@@ -1,0 +1,29 @@
+# Protocolo de la evaluación final
+
+Protocolo fijado el 28 de noviembre de 2026 con la evidencia de desarrollo hasta diciembre de 1989. La ejecución desde enero de 1990 queda pendiente de autorización expresa de Pol.
+
+## Selección a partir del desarrollo
+
+**Momentum M1** pasa a la evaluación final como el único filtro de aprendizaje automático. La AUC de 0,59717 supera la referencia de 0,54 y el percentil 95 de las 558 sombras, de 0,54696. M1 mantiene un Sharpe descriptivo superior a la regla original, al veto, al escalado por volatilidad y al control retrospectivo de igual exposición media. Los intervalos de Sharpe frente a las tres primeras referencias incluyen cero. Octubre y noviembre de 1987 aportan el 84,7 % de la brecha logarítmica final frente a la regla original. La evaluación final comprobará si la ventaja se sostiene en el tramo posterior. [Puerta predictiva](sombras_momentum_m1.md#sombras-con-120-meses) · [Contraste económico](contraste_economico.md#m1-con-120-meses-de-historia)
+
+**Reversión** se mantiene en la evaluación mediante la regla original y los controles fijos, con el efectivo como referencia económica. Sus filtros históricos mostraron una evidencia débil de mejora neta frente al efectivo. La evaluación conserva ese resultado de desarrollo y examina la regla de reversión en el tramo posterior. M2 con compuestos redujo la AUC frente a M1 tanto en walk-forward como en CPCV. Ningún régimen cumplió los criterios acordados de aceptación. El resultado de régimen se comunica con la tabla de aceptación. El mapa SHAP queda condicionado a disponer de regímenes aceptados. [Comparación de régimen](validacion_walk_forward.md#m2-con-compuestos-de-régimen) · [DSR y PBO](dsr_pbo.md#actualización-del-diagnóstico)
+
+## Reglas fijadas
+
+| Elemento | Decisión |
+|---|---|
+| Periodo objetivo | Enero de 1990 a octubre de 2026, último mes completo al fijar el protocolo. Se verificará la cobertura de las fuentes antes de calcular retornos. Si el último mes común completo es anterior, esa disponibilidad determina el corte y se deja constancia. Un hueco interno se trata como incidencia de datos. |
+| Subperiodos | 1990–2007 y 2008–corte, segmentando las cuentas continuas. |
+| Filtro | Logística L2 con retorno de precio del último mes y momentum 12–1. Se mantienen `C=1`, solver `lbfgs`, intercepto, pesos uniformes, tolerancia `1e-8` y máximo de 2.000 iteraciones. |
+| Preparación | Winsorización causal 1/99 y z-score expansivo con 120 meses de historia. Se aplica la elegibilidad común del desarrollo para entrenar y se exige probabilidad válida para cada señal activa de momentum en evaluación. |
+| Reentrenamiento | Ventana expandida con un reajuste al inicio de cada año. Se purga el mes objetivo inmediatamente anterior al primer mes de prueba. Por ejemplo, para 1990 se usan etiquetas como máximo hasta noviembre de 1989. Las características de cada mes conservan su actualización causal. |
+| Posición | Se ejecuta la señal original con exposición completa si `p > 0.5`. Las señales rechazadas y los meses sin señal permanecen en efectivo. Una predicción activa ausente detiene el cálculo y se revisa su causa. |
+| Datos y ejecución | Medias mensuales de Shiller como aproximación, dividendo mensual reconstruido y efectivo remunerado con la serie RF de French. Se mantienen la decisión con información del mes anterior, la convención de precios medios y la contabilidad de las cuentas de desarrollo. |
+| Costes | Escenario central con comisión del 0,10 % sobre nominal negociado y préstamo del 1 % anual sobre cortos. Capital inicial de 100, posiciones continuas y liquidación al corte. |
+| Comparadores | Compra y mantenimiento, efectivo, momentum y reversión originales, veto bajista de 24 meses y escala de volatilidad con objetivo del 12 % anual y sin apalancamiento. Los comparadores usan las mismas fechas y supuestos. |
+| Resultado principal | Diferencia de Sharpe neto anualizado de momentum M1 frente al momentum original y su intervalo bilateral del 95 %. Se mantiene el bootstrap emparejado por bloques de 12 meses como método del TFM. Si el número de meses de la evaluación no es múltiplo de 12, se concatenan suficientes bloques y se recortan al número completo de meses del tramo evaluado. El veto y el escalado son comparaciones secundarias. |
+| Resultados de apoyo | Rentabilidad neta, volatilidad, caída máxima, rotación y costes. Se muestran AUC y log-loss cuando sean estimables y el desglose descriptivo por subperiodos. El efectivo guía la interpretación de reversión. |
+
+Las 18 cuentas comparables del desarrollo y las 19 configuraciones auditadas respaldan la horquilla del DSR y el PBO previo a la selección. El control retrospectivo de igual exposición media se interpreta en el desarrollo. Los parámetros, la selección, el umbral y los comparadores quedan fijados antes de abrir el periodo reservado. Se realizará una sola evaluación final con los reajustes anuales programados. Los resultados solo se usarán para evaluar el procedimiento ya fijado.
+
+Antes de acordar la separación temporal se consultaron datos de SPY de 1993–2020 para auditorías de datos y una comparación descriptiva de comprar y mantener. La selección del filtro se ha basado en el desarrollo hasta 1989. Esta exposición previa y la limitación de los precios medios de Shiller se declaran al presentar los resultados finales.

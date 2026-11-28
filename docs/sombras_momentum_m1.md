@@ -27,3 +27,11 @@ Las rotaciones son referencias artificiales y están relacionadas entre sí. El 
 M1 cumple las tres condiciones. Su mejora de log-loss frente a M0 supera la de las 642 sombras. Con las fechas reales, las dos entradas aportan evidencia predictiva frente a estas referencias artificiales en desarrollo.
 
 Se completaron 9.630 ajustes de sombras y 15 ajustes para reproducir la referencia sin desplazamiento. Las secciones 42–43 del notebook 14 muestran el histograma y guardan `momentum_m1_shadows` y `momentum_m1_shadow_comparison`. El historial queda en `outputs/experiments/momentum_m1_shadow_trials.jsonl`. Las tablas y los historiales de los experimentos anteriores se conservaron durante la verificación.
+
+## Sombras con 120 meses
+
+La puerta predictiva del candidato actual se aplica a la AUC del CPCV completo. Exige AUC de al menos 0,54 y estrictamente mayor que el percentil 95 de las AUC de las sombras, calculado por el orden superior. Se conserva la log-loss frente a M0 como dato complementario. Esta comprobación se fija con el M1 actualizado ya definido y antes de sus nuevas rotaciones.
+
+Se desplazan conjuntamente las dos columnas causales de M1 por el calendario de 629 meses entre agosto de 1937 y diciembre de 1989. En cada una de las 558 rotaciones con distancia circular de al menos 36 meses se mantienen las señales, etiquetas y las quince particiones ya publicadas, incluida la purga de un mes y el embargo de seis. Se promedian cinco probabilidades por señal antes de calcular el AUC. El recorrido sin desplazamiento debe reproducir exactamente las predicciones guardadas. Se exige completar toda la familia para puntuar la puerta. Las rotaciones generan una referencia descriptiva y mantienen el recuento de configuraciones del DSR y el PBO.
+
+Se completaron 8.370 ajustes de sombras y los 15 ajustes de comprobación. En 405 señales, el AUC real fue 0,59717 frente a un percentil 95 de 0,54696. El 99,64 % de las sombras quedó por debajo del AUC real. La log-loss de M1 fue 0,66517 y la de M0, 0,68399. Momentum M1 pasa la puerta predictiva del desarrollo. Las tablas `momentum_m1_120_shadows` y `momentum_m1_120_shadow_comparison` identifican el intento de referencia. La celda de lectura muestra los resultados ya guardados.
