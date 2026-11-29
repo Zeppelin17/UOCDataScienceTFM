@@ -41,6 +41,7 @@ from tfm.forest import RESULT_NAMES as FOREST_RESULTS
 from tfm.forest_economics import RESULT_NAMES as FOREST_ECONOMIC_RESULTS
 from tfm.boosting import RESULT_NAMES as BOOSTING_RESULTS
 from tfm.ebm import RESULT_NAMES as EBM_RESULTS
+from tfm.m1_families import (ECONOMIC_RESULTS as M1_FAMILY_ACCOUNTS, RESULT_NAMES as M1_FAMILY_RESULTS)
 from tfm.selection_returns import (RESULT_NAME as SELECTION_RETURNS, UPDATED_FILTERS, UPDATED_RETURNS,
                                    validate_selection_returns)
 from tfm.overfitting import RESULT_NAMES as OVERFITTING_RESULTS
@@ -82,7 +83,7 @@ def _screening_paths(processed: Path) -> tuple[Path, ...]:
 
 
 def _validation_paths(processed: Path) -> tuple[Path, ...]:
-    return tuple(processed / f"{name}.{extension}" for name in (*VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, SELECTION_RETURNS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS)
+    return tuple(processed / f"{name}.{extension}" for name in (*VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, *M1_FAMILY_RESULTS, *M1_FAMILY_ACCOUNTS, SELECTION_RETURNS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS)
                  for extension in ("parquet", "json"))
 
 
@@ -325,7 +326,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             raise ValueError("Repite la sección 8 del notebook 06 para preparar las series.")
         validate_selection_returns(table)
         return table, summary
-    if name in (*SCREENING_RESULTS, *VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS):
+    if name in (*SCREENING_RESULTS, *VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, *M1_FAMILY_RESULTS, *M1_FAMILY_ACCOUNTS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS):
         table, summary = _read_table(root, name)
         if summary.get("status") != "passed":
             raise ValueError("Resultado sin preparación válida; repite su notebook.")
@@ -571,6 +572,10 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             raise ValueError("Faltan las sombras de momentum M1; ejecuta la sección 6 del notebook 06.") from exc
         if name in FOREST_ECONOMIC_RESULTS:
             raise ValueError("Falta la cuenta del bosque; ejecuta la sección 4 del notebook 06.") from exc
+        if name in M1_FAMILY_RESULTS:
+            raise ValueError("Falta la comparación de familias con 120 meses; ejecuta la sección 14 del cuaderno 05.") from exc
+        if name in M1_FAMILY_ACCOUNTS:
+            raise ValueError("Faltan las cuentas de las familias con 120 meses; ejecuta la sección 11 del cuaderno 06.") from exc
         if name in EBM_RESULTS:
             raise ValueError("Falta EBM; ejecuta la sección 13 del notebook 05.") from exc
         if name in BOOSTING_RESULTS:
@@ -613,7 +618,7 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
 
 def save_result(root: Path, name: str, table: pd.DataFrame, report: dict) -> dict:
     """Guardar una tabla calculada y sus supuestos, sin configuraciones de entrada."""
-    if name not in {"baseline_simulations", "baseline_sensitivity", "bear_filter_simulations", "simple_comparisons", "monthly_features", "labelled_signals", *PREVIOUS_SCREENING_RESULTS, *SCREENING_RESULTS, *VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, SELECTION_RETURNS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS}:
+    if name not in {"baseline_simulations", "baseline_sensitivity", "bear_filter_simulations", "simple_comparisons", "monthly_features", "labelled_signals", *PREVIOUS_SCREENING_RESULTS, *SCREENING_RESULTS, *VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, *M1_FAMILY_RESULTS, *M1_FAMILY_ACCOUNTS, SELECTION_RETURNS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS}:
         raise ValueError("Nombre de resultado desconocido")
     processed = root / "data/processed"
     dependents = ()
@@ -624,13 +629,16 @@ def save_result(root: Path, name: str, table: pd.DataFrame, report: dict) -> dic
     elif name in VALIDATION_RESULTS:
         dependents = _logistic_paths(processed)
     elif name in REGIME_VALIDATION_RESULTS:
-        dependents = tuple(processed / f"{result}.{extension}" for result in (*REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *REFERENCE_SHADOW_RESULTS)
+        dependents = tuple(processed / f"{result}.{extension}" for result in (*REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *REFERENCE_SHADOW_RESULTS, *M1_FAMILY_RESULTS, *M1_FAMILY_ACCOUNTS)
                            for extension in ("parquet", "json"))
     elif name == SCREENING_RESULTS[0]:
         dependents = tuple(processed / f"{result}.{extension}" for result in (*REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS)
                            for extension in ("parquet", "json"))
     elif name in REGIME_REFERENCE_RESULTS:
-        dependents = tuple(processed / f"{result}.{extension}" for result in (*REGIME_M2_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REFERENCE_SHADOW_RESULTS)
+        dependents = tuple(processed / f"{result}.{extension}" for result in (*REGIME_M2_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REFERENCE_SHADOW_RESULTS, *M1_FAMILY_RESULTS, *M1_FAMILY_ACCOUNTS)
+                           for extension in ("parquet", "json"))
+    elif name in M1_FAMILY_RESULTS:
+        dependents = tuple(processed / f"{result}.{extension}" for result in M1_FAMILY_ACCOUNTS
                            for extension in ("parquet", "json"))
     elif name in REGIME_COMPOUND_RESULTS:
         dependents = tuple(processed / f"{result}.{extension}" for result in REGIME_M2_RESULTS

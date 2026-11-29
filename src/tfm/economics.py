@@ -137,6 +137,9 @@ def _simulate_economic_accounts(monthly: pd.DataFrame, signals: pd.DataFrame, co
     simulations = pd.concat(accounts, ignore_index=True)
     omitted = {f"{rule}_{model.lower()}" for rule in RULES for model in MODEL_PROBABILITIES if model not in models}
     labels = {name: label for name, label in ACCOUNT_LABELS.items() if name not in omitted}
+    for rule in RULES:
+        for model in models:
+            labels.setdefault(f"{rule}_{model.lower()}", f"{ACCOUNT_LABELS[rule]} · {model}")
     metrics = pd.DataFrame(summarize_baselines(simulations, parameters, strategies=labels))
     for model in models:
         for rule in RULES:
