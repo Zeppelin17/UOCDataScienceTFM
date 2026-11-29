@@ -1,6 +1,6 @@
 # Selección interna mediante Clustered MDA
 
-Protocolo del notebook 13 fijado antes de ejecutar esta variante. Se conocen los resultados de la logística con diez características y sus sombras del cuaderno 12. Este incremento es una nueva variante de selección dentro del desarrollo 1927–1989; la comparación exterior no representa la evaluación cronológica desde 1990.
+Protocolo de la sección 2 del notebook 06 fijado antes de ejecutar esta variante. Se conocen los resultados de la logística con diez características y sus sombras de la sección 1. Este incremento es una nueva variante de selección dentro del desarrollo 1927–1989; la comparación exterior no representa la evaluación cronológica desde 1990.
 
 ## Separación de datos
 
@@ -24,7 +24,7 @@ Se ajusta la logística L2 con C=1 sobre los predictores elegibles internos, sin
 
 Se fija la semilla base 42 y se deriva un generador por partición y regla mediante `SeedSequence([42, partición, índice_de_regla])`, con momentum=0 y reversión=1. Las mismas treinta permutaciones se reutilizan para todos los grupos de esa combinación, sin escoger semillas según los resultados. Cada importancia es `log_loss_permutada - log_loss_original`; se conserva el grupo entero si su media es estrictamente positiva. Se muestran también desviación típica y número de repeticiones positivas como descripciones de variabilidad, sin valores p ni otro filtro estadístico.
 
-La permutación de filas mide dependencia del modelo ya ajustado respecto al grupo. No conserva la autocorrelación temporal y no se presenta como un contraste temporal exacto. Cumple una función distinta de las referencias circulares del 12. Un grupo poco importante para esta logística podría ser útil para random forest o boosting; las diez variables se mantienen como candidatas maestras para esos modelos.
+La permutación de filas mide dependencia del modelo ya ajustado respecto al grupo. No conserva la autocorrelación temporal y no se presenta como un contraste temporal exacto. Cumple una función distinta de las referencias circulares de la sección 1 del cuaderno 06. Un grupo poco importante para esta logística podría ser útil para random forest o boosting; las diez variables se mantienen como candidatas maestras para esos modelos.
 
 Si ningún grupo tiene importancia media positiva, el ajuste exterior conserva solo el intercepto y predice la frecuencia positiva del entrenamiento exterior. No se rescata el grupo menos malo ni se restablecen las diez variables. Si falta entrenamiento con ambas clases o validación interna utilizable, la selección queda no disponible; no equivale a una selección válida de cero grupos y no se cambia la frontera. Las predicciones correspondientes quedan ausentes y el resumen no omite silenciosamente sus meses.
 
@@ -34,11 +34,11 @@ La logística se reajusta con las columnas seleccionadas y todo el entrenamiento
 
 Se reutilizan la log-loss, AUC y la media de cinco predicciones por ejemplo de los notebooks anteriores. Se compara con las métricas guardadas del 05, sin entrenar de nuevo su referencia. La frecuencia de selección por variable y la composición de grupos se describen entre las quince particiones; no se usa esa frecuencia para construir retrospectivamente un único conjunto global y volver a evaluar sobre los mismos bloques.
 
-Esta variante puede empeorar la logística de diez características. No se declara mejor por conservar menos columnas ni se cambian los criterios tras ver la comparación. La selección se considera parte del algoritmo candidato, no quince configuraciones elegidas con los resultados exteriores. La comprobación con sombras del 12 pertenece al modelo original de diez características: no se traslada a esta variante. Su estado queda `pending_selected_pipeline_shadows`; un contraste posterior deberá considerar también el paso de selección dentro del recorrido.
+Esta variante puede empeorar la logística de diez características. No se declara mejor por conservar menos columnas ni se cambian los criterios tras ver la comparación. La selección se considera parte del algoritmo candidato, no quince configuraciones elegidas con los resultados exteriores. La comprobación con sombras de la sección 1 del cuaderno 06 pertenece al modelo original de diez características: no se traslada a esta variante. Su estado queda `pending_selected_pipeline_shadows`; un contraste posterior deberá considerar también el paso de selección dentro del recorrido.
 
 ## Archivos, resultados y registro
 
-El notebook `13_seleccion_clustered_mda.ipynb` explica las fronteras internas, muestra una agrupación y sus importancias, la frecuencia de selección y la comparación exterior. `src/tfm/clustered_mda.py` contiene los cálculos. Se amplían los helpers de logística para aceptar un subconjunto explícito de sus diez columnas; su comportamiento por defecto conserva los experimentos 11/12. SciPy ya está instalada como dependencia transitiva; se declara ahora también como dependencia directa opcional de modelado por el uso de su agrupación jerárquica. No se incorpora una biblioteca nueva.
+La sección 2 de `06_validacion_del_filtro.ipynb` explica las fronteras internas, muestra una agrupación y sus importancias, la frecuencia de selección y la comparación exterior. `src/tfm/clustered_mda.py` contiene los cálculos. Se amplían los helpers de logística para aceptar un subconjunto explícito de sus diez columnas; su comportamiento por defecto conserva los experimentos 11/12. SciPy ya está instalada como dependencia transitiva; se declara ahora también como dependencia directa opcional de modelado por el uso de su agrupación jerárquica. No se incorpora una biblioteca nueva.
 
 Se guardan cinco tablas con sus JSON:
 
@@ -50,7 +50,7 @@ Se guardan cinco tablas con sus JSON:
 
 Los informes conservan los bloques internos, recuentos, listas de columnas seleccionadas y configuración. Antes de ajustar se registra el intento en `outputs/experiments/clustered_mda_trials.jsonl`, identificado como una variante adicional por regla. Las permutaciones de importancia y las particiones no se cuentan como configuraciones independientes. Se conservan los resultados o el error del intento.
 
-Regenerar entradas de 01 o 03, el calendario inicial o la logística del 05 retira estas cinco tablas. Recalcular 04 o 12 las conserva, porque no son entradas de la selección. El ajuste conserva los resultados e historiales de la logística de referencia y de sus sombras. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
+Regenerar entradas de 01 o 03, el calendario inicial o la logística del 05 retira estas cinco tablas. Recalcular el cribado del 04 o las sombras de la sección 1 las conserva, porque no son entradas de la selección. El ajuste conserva los resultados e historiales de la logística de referencia y de sus sombras. El guardado mantiene el patrón de tablas separadas y JSON; si falla su celda, debe repetirse completa.
 
 ## Verificación prevista y referencias
 
@@ -67,6 +67,6 @@ Se ejecutó el notebook completo sobre los datos locales en un proceso limpio, b
 | Momentum | 0,678228 | 0,667401 | 0,566145 | 0,583347 | 3–7 |
 | Reversión | 0,655320 | 0,656645 | 0,605721 | 0,599462 | 3–9 |
 
-La selección mejora las probabilidades de momentum en este resumen de descubrimiento y empeora ligeramente las de reversión frente al modelo de diez características. No se han ajustado cortes, semillas o fronteras para cambiar este resultado. Ambas variantes siguen pendientes de una evaluación económica; la seleccionada no hereda el contraste con sombras del 12. Las frecuencias por variable no se han convertido en una lista global de predictores.
+La selección mejora las probabilidades de momentum en este resumen de descubrimiento y empeora ligeramente las de reversión frente al modelo de diez características. No se han ajustado cortes, semillas o fronteras para cambiar este resultado. Ambas variantes siguen pendientes de una evaluación económica; la seleccionada no hereda el contraste con sombras de la sección 1 del cuaderno 06. Las frecuencias por variable no se han convertido en una lista global de predictores.
 
 Pasan las 63 pruebas del proyecto, incluidas las tres nuevas. Se reconstruyeron sin reentrenar las probabilidades de los modelos original y seleccionado a partir de sus coeficientes guardados, con diferencia exactamente cero. Se reconstruyeron también los grupos usando solo el entrenamiento interno y se verificó que todos sus miembros comparten estadísticos y decisión de selección. La referencia ingenua coincide exactamente con la del 05. Se revisaron los cuatro gráficos y el notebook se entrega sin salidas ni contadores de ejecución.

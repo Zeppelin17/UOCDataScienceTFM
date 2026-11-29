@@ -52,7 +52,7 @@ def test_notebook_pairs_shadows_with_the_saved_cpcv_candidate(tmp_path, monkeypa
     monkeypatch.setattr("tfm.momentum_shadows.circular_shifts", lambda n: [36, n-36])
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr(plt, "show", lambda: None)
-    path = Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb"
+    path = Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb"
     notebook = json.loads(path.read_text())
     cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"
              and "momentum-shadows" in cell.get("metadata", {}).get("tags", [])]
@@ -60,7 +60,7 @@ def test_notebook_pairs_shadows_with_the_saved_cpcv_candidate(tmp_path, monkeypa
     namespace = {}
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:momentum-shadows", "exec"), namespace)
+        exec(compile("".join(cell["source"]), "06:momentum-shadows", "exec"), namespace)
     plt.close("all")
     shadows, info = read_result(tmp_path, RESULT_NAMES[0])
     comparison, _ = read_result(tmp_path, RESULT_NAMES[1])
@@ -79,5 +79,5 @@ def test_notebook_pairs_shadows_with_the_saved_cpcv_candidate(tmp_path, monkeypa
     pd.testing.assert_frame_equal(read_result(tmp_path, RESULT_NAMES[0])[0], shadows, check_exact=True)
     save_result(tmp_path, CPCV_RESULTS[0], reference["predictions"], {})
     for name in RESULT_NAMES:
-        with pytest.raises(ValueError, match="secciones 42–43"):
+        with pytest.raises(ValueError, match="sección 6 del notebook 06"):
             read_result(tmp_path, name)

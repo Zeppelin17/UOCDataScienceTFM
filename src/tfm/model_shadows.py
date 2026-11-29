@@ -1,4 +1,4 @@
-"""Referencias circulares del clasificador L2, con el protocolo del notebook 12."""
+"""Referencias circulares del clasificador L2, con el protocolo de la sección 1 del notebook 06."""
 
 from datetime import datetime, timezone
 import json

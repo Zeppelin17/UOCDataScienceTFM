@@ -66,11 +66,11 @@ def test_audit_counts_configurations_and_checks_economic_coverage(tmp_path, monk
 
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cell, = [c for c in notebook["cells"] if c["id"] == "overfitting-audit-01"]
     assert cell["execution_count"] is None and not cell["outputs"]
     scope = {}
-    exec(compile("".join(cell["source"]), "14:overfitting-audit", "exec"), scope)
+    exec(compile("".join(cell["source"]), "06:overfitting-audit", "exec"), scope)
     summary = scope["cobertura_dsr_pbo"]
     assert summary.identifiers.tolist() == [20, 20]
     assert summary.tested.tolist() == [19, 19]

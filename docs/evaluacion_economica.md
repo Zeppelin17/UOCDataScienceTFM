@@ -36,7 +36,7 @@ Se registran los cuatro filtros y la regla de decisión en `outputs/experiments/
 
 Se publican cuatro tablas con JSON: `walk_forward_economic_decisions`, `walk_forward_economic_simulations`, `walk_forward_economic_metrics` y `walk_forward_economic_comparison`. Las cuentas y el historial anteriores se conservan. Regenerar datos, características, etiquetas o cualquier familia de resultados M0/M1/M2/M3 retira estas cuatro tablas; publicar CPCV, sombras o retiradas individuales las conserva.
 
-La sección 19–22 del notebook 14 puede ejecutarse en un kernel nuevo si están preparadas sus entradas. Sus funciones están en `src/tfm/economics.py`; no se crea otro notebook, motor financiero, dependencia, CLI o fichero de configuración. No se modifica la memoria automáticamente. Se mantienen las referencias existentes para las reglas y sus comparadores; el umbral fijo y esta organización son decisiones de este TFM.
+La sección 3 del notebook 06 puede ejecutarse en un kernel nuevo si están preparadas sus entradas. Sus funciones están en `src/tfm/economics.py`; no se crea otro notebook, motor financiero, dependencia, CLI o fichero de configuración. No se modifica la memoria automáticamente. Se mantienen las referencias existentes para las reglas y sus comparadores; el umbral fijo y esta organización son decisiones de este TFM.
 
 ## Resultado de la ejecución local
 

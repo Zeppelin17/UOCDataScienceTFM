@@ -1,19 +1,19 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos 01–05 ya están consolidados. Los cuadernos 12–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos de desarrollo 01–06 ya están consolidados. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
 
 ## Siete preguntas, siete cuadernos
 
-Los nombres 01–05 corresponden a los cuadernos disponibles. Los restantes son los previstos para la entrega.
+Los cuadernos 01–06 corresponden al desarrollo. El ensayo de la evaluación final está disponible por separado.
 
 | Notebook previsto | Pregunta y contenido | Procedencia actual |
 |---|---|---|
 | `01_datos_y_fuentes.ipynb` | ¿Qué datos tenemos y qué significan? Fuentes, cobertura, diagnóstico de medias frente a cierres, preparación de Shiller, RF, dividendos aproximados, crédito e industrias. Fechas, unidades y limitaciones. | Consolidado. 00–02 originales. El 03 prepara las variables de contexto. |
 | `02_estrategias_de_referencia.ipynb` | ¿Cómo funcionan las reglas y contra qué compararemos el filtro? Señales, contabilidad, comprar y mantener, momentum, reversión, costes, sensibilidad, veto bajista y exposición por volatilidad. | Consolidado. Explicación de señales del 01 original y simulaciones de 03–06. |
-| `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | Consolidado. Integra 07–08 originales y conserva su preparación compartida por 04, 05 y 14. |
+| `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | Consolidado. Integra 07–08 originales y conserva su preparación compartida por 04, 05 y 06. |
 | `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | Consolidado. Cribado del cuaderno 09 original. |
 | `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | Integra los calendarios y la logística de los cuadernos originales 10 y 11, y los bloques predictivos del 14. Incluye los protocolos inicial y de 120 meses, los diagnósticos anuales y la comparación de logística, bosque, boosting y EBM. |
-| `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | 12–13 y las cuentas, sombras específicas y controles de sobreajuste que permanecen en el 14. |
+| `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | Consolidado. Integra los antiguos cuadernos 12 y 13 y las cuentas, sombras específicas y controles de sobreajuste del 14. |
 | `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado y comparación de referencias por subperiodos. | `evaluacion_final.ipynb` ensaya el procedimiento dentro del desarrollo. |
 
 El diagnóstico de Yahoo se integra como contraste de fuentes en el primer cuaderno; no se convierte en una segunda serie principal ni se empalma con Shiller. Su descarga seguirá siendo complementaria y no necesaria para entrenar el filtro.
@@ -46,7 +46,7 @@ El 07 queda separado para ejecutar la evaluación desde 1990 una vez fijados var
 
 La unidad de incremento y commit puede ser una sección de un notebook; no necesita convertirse en otro archivo.
 
-El cuaderno 05 reúne los candidatos predictivos, sus calendarios y métricas. Los nombres de las tablas permiten que las cuentas y comprobaciones del 14 sigan leyendo los resultados publicados.
+El cuaderno 05 reúne los candidatos predictivos, sus calendarios y métricas. Los nombres de las tablas permiten que las cuentas y comprobaciones del 06 lean los resultados publicados.
 
 Las nuevas sombras y comprobaciones se incorporarán al bloque de validación. Durante la transición, se elegirá el cuaderno existente que corresponda y se ajustará su título si hace falta; una operación nueva debe quedar correctamente identificada, aunque comparta cuaderno con otra anterior. Los experimentos extensos tendrán una sección de cálculo explícita y una lectura de sus resultados ya guardados, cuando se implemente esa organización. Consultar una tabla o un gráfico no deberá obligar a recalcular todas las sombras.
 

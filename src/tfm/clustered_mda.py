@@ -1,4 +1,4 @@
-"""Selección de grupos dentro del entrenamiento exterior; protocolo del notebook 13."""
+"""Selección de grupos dentro del entrenamiento exterior; protocolo de la sección 2 del notebook 06."""
 
 from datetime import datetime, timezone
 from importlib.metadata import version

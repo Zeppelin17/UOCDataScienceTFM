@@ -35,7 +35,7 @@ def load_forest_economic_inputs(root: Path) -> tuple:
             or report.get("source_attempts", {}).get("M2") != source["reference_attempt"]
             or report.get("parameters") != source["parameters"] or report.get("decision_policy") != DECISION_POLICY
             or report.get("volatility_parameters") != RISK_PARAMETERS):
-        raise ValueError("Ejecuta las secciones 19–22 del notebook 14 con las referencias actuales antes de simular RF_M1.")
+        raise ValueError("Ejecuta la sección 3 del notebook 06 con las referencias actuales antes de simular RF_M1.")
 
     signals, _ = read_result(root, "shiller_signals")
     components, _ = read_result(root, "monthly_return_components")

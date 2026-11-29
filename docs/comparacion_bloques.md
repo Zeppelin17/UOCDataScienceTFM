@@ -18,7 +18,7 @@ El orden pasa de una ampliación de los precios a dos fuentes externas y deja al
 
 Para cada año y regla, se calcula Spearman sobre los predictores transformados de las señales utilizables del entrenamiento. El enlace completo exige que todas las parejas del grupo tengan una correlación absoluta de al menos 0,80. Las correlaciones de 0,70 a menos de 0,80 se muestran como cercanas al corte. Se resumen las parejas, conservando el signo, y la frecuencia con que las dos variables forman parte del mismo grupo. Si una variable es constante en un entrenamiento, la observación de correlación queda ausente.
 
-Los grupos correlacionados sirven para interpretar solapamientos en los escalones fijados. Si un grupo cruza bloques, la comparación mide lo que añade el nuevo bloque cuando el anterior ya contiene parte de esa información. La agrupación se recalcula con cada entrenamiento y sus resultados no cambian las listas. El corte 0,70 del Clustered MDA del notebook 13 sigue correspondiendo a su propio protocolo de selección y permutación.
+Los grupos correlacionados sirven para interpretar solapamientos en los escalones fijados. Si un grupo cruza bloques, la comparación mide lo que añade el nuevo bloque cuando el anterior ya contiene parte de esa información. La agrupación se recalcula con cada entrenamiento y sus resultados no cambian las listas. El corte 0,70 de Clustered MDA en la sección 2 del cuaderno 06 sigue correspondiendo a su propio protocolo de selección y permutación.
 
 ## Lectura y ejecución
 

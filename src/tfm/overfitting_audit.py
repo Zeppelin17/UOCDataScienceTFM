@@ -35,7 +35,7 @@ def _matrix_coverage(info: dict, completed: pd.DataFrame) -> dict:
     if (set(candidates) != set(FILTERS) or info.get("aliases") != SELECTION_ALIASES
             or info.get("test_interval") != TEST_INTERVAL or info.get("decision_policy") != DECISION_POLICY
             or not info.get("attempt") or not info.get("parameters")):
-        raise ValueError("Ejecuta las secciones 47–48 del notebook 14 para recuperar la matriz documentada.")
+        raise ValueError("Ejecuta la sección 8 del notebook 06 para recuperar la matriz documentada.")
     coverage = {}
     for policy, entry in candidates.items():
         variant, attempt = entry["variant"], entry["attempt"]

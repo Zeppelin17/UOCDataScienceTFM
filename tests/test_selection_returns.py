@@ -42,14 +42,14 @@ def test_notebook_publishes_and_invalidates_matrix_with_its_inputs(tmp_path, mon
     monkeypatch.setattr("tfm.selection_returns.load_selection_inputs", lambda _: (*inputs, candidates, "econ"))
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cells = [c for c in notebook["cells"] if c["cell_type"] == "code"
              and "selection-returns" in c["metadata"].get("tags", [])]
     assert len(cells) == 2
     namespace = {}
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:selection-returns", "exec"), namespace)
+        exec(compile("".join(cell["source"]), "06:selection-returns", "exec"), namespace)
     matrix, report = read_result(tmp_path, RESULT_NAME)
     pd.testing.assert_frame_equal(matrix, namespace["matriz_economica"], check_exact=True)
     assert report["economic_reference_attempt"] == "econ"

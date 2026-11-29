@@ -44,5 +44,5 @@ def test_replacing_either_reference_invalidates_the_forest_account(tmp_path):
         save_result(tmp_path, upstream, table, {})
         pd.testing.assert_frame_equal(read_result(tmp_path, upstream)[0], table)
         for name in RESULT_NAMES:
-            with pytest.raises(ValueError, match="secciones 40–41"):
+            with pytest.raises(ValueError, match="sección 4 del notebook 06"):
                 read_result(tmp_path, name)

@@ -42,7 +42,7 @@ def load_selection_inputs(root: Path) -> tuple:
     if (saved_report.get("experiment_status") != "completed" or saved_report.get("test_interval") != TEST_INTERVAL
             or saved_report.get("source_attempts") != attempts or saved_report.get("parameters") != parameters
             or saved_report.get("decision_policy") != DECISION_POLICY or not saved_report.get("attempt")):
-        raise ValueError("Ejecuta las secciones 19–22 del notebook 14 con las predicciones actuales.")
+        raise ValueError("Ejecuta la sección 3 del notebook 06 con las predicciones actuales.")
     aligned_accounts(saved_accounts, set(ACCOUNT_LABELS))
 
     samples, boosted, lineage = load_boosting_reference(root)
@@ -106,7 +106,7 @@ def load_selection_inputs(root: Path) -> tuple:
                                                "economic_references": saved_report["attempt"]}
                 or report.get("parameters") != parameters or report.get("experiment_status") != "completed"
                 or report.get("test_interval") != TEST_INTERVAL or report.get("decision_policy") != DECISION_POLICY):
-            raise ValueError("Actualiza la cuenta guardada de RF_M1 de las secciones 40–41.")
+            raise ValueError("Actualiza la cuenta guardada de RF_M1 de la sección 4 del cuaderno 06.")
         saved_accounts = pd.concat([saved_accounts, previous.loc[previous.strategy.eq(FOREST_ACCOUNT)]],
                                    ignore_index=True)
 

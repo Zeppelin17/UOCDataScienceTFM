@@ -64,12 +64,12 @@ def test_notebook_small_shadow_schedule_thresholds_history_and_invalidations(tmp
     # realmente las quince particiones por regla y usan sus métricas originales.
     monkeypatch.setattr("tfm.model_shadows.circular_shifts", lambda n: [36, n - 36])
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/12_sombras_logistica.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     namespace = {}
     for cell in notebook["cells"]:
-        if cell["cell_type"] == "code":
+        if cell["cell_type"] == "code" and cell["id"].startswith("model-shadows-"):
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "12_sombras_logistica.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), "06_validacion_del_filtro.ipynb", "exec"), namespace)
     plt.close("all")
     assert all(p.read_bytes() == content for p, content in before.items())
     shadows, info = read_result(tmp_path, "logistic_shadows")

@@ -1,6 +1,6 @@
 # Incertidumbre del Sharpe y series para DSR y PBO
 
-Las secciones 44–46 del notebook 14 usan las cuentas netas guardadas en 19–22 y, si está disponible, la cuenta de reversión con el bosque de 40–41. Cada cuenta debe cubrir los mismos 480 meses de enero de 1950 a diciembre de 1989 y compartir los retornos mensuales del efectivo. Los resultados se muestran en el notebook. Se conserva el periodo desde 1990 para la evaluación final autorizada.
+La sección 7 del notebook 06 usa las cuentas netas guardadas en la sección 3 y, cuando está disponible, la cuenta de reversión con el bosque de la sección 4. Cada cuenta debe cubrir los mismos 480 meses de enero de 1950 a diciembre de 1989 y compartir los retornos mensuales del efectivo. Los resultados se muestran en el notebook. Se conserva el periodo desde 1990 para la evaluación final autorizada.
 
 ## Contraste fijado
 
@@ -22,7 +22,7 @@ M1 obtiene un Sharpe descriptivo mayor en la cuenta completa. Los tres intervalo
 
 ## Cuándo se acumula la ventaja de M1
 
-La sección 52 del notebook 14 usa los capitales al final de cada mes de las cuentas guardadas en 19–22. Traza $\log(V_{\mathrm{M1},t}) - \log(V_{\mathrm{referencia},t})$ frente al momentum original, el veto bajista y el ajuste por volatilidad. La brecha empieza en cero porque las cuentas parten del mismo capital. Su variación mensual mide cuánto terreno ganó o perdió M1 frente al comparador en ese mes. Se conservan las posiciones, los costes y la liquidación de las cuentas originales.
+El gráfico de brecha acumulada de la sección 7 usa los capitales mensuales de las cuentas guardadas en la sección 3 del 06. Traza $\log(V_{\mathrm{M1},t}) - \log(V_{\mathrm{referencia},t})$ frente al momentum original, el veto bajista y el ajuste por volatilidad. La brecha empieza en cero porque las cuentas parten del mismo capital. Su variación mensual mide cuánto terreno ganó o perdió M1 frente al comparador en ese mes. Se conservan las posiciones, los costes y la liquidación de las cuentas originales.
 
 | Comparador | Brecha final | Aporte de octubre y noviembre de 1987 | Aporte del resto de los meses | Porcentaje de la brecha final aportado por esos dos meses |
 |---|---:|---:|---:|---:|
@@ -34,7 +34,7 @@ En octubre y noviembre de 1987, M1 quedó en efectivo y los tres comparadores ma
 
 ## M1 con 120 meses de historia
 
-El bloque inicial del notebook 14 reutiliza las probabilidades cronológicas de M1 con 120 meses de calentamiento para preparar las variables. Aplica el mismo umbral mayor que 0,5, el escenario central de costes y los mismos comparadores sobre los 480 meses de 1950–1989. Los comparadores coincidieron mes a mes con los del recorrido anterior. Las tablas `walk_forward_120_economic_*` guardan las decisiones, las cuentas y las métricas, con el identificador de la referencia de predicción que las produjo.
+La sección 5 del notebook 06 reutiliza las probabilidades cronológicas de M1 con 120 meses de calentamiento para preparar las variables. Aplica el mismo umbral mayor que 0,5, el escenario central de costes y los mismos comparadores sobre los 480 meses de 1950–1989. Los comparadores coincidieron mes a mes con los del recorrido anterior. Las tablas `walk_forward_120_economic_*` guardan las decisiones, las cuentas y las métricas, con el identificador de la referencia de predicción que las produjo.
 
 | Cuenta | Rentabilidad anualizada neta | Sharpe | Caída máxima |
 |---|---:|---:|---:|
@@ -59,7 +59,7 @@ Con 120 meses de calentamiento, M1 siguió en efectivo en octubre y noviembre de
 
 ### Contraste de Sharpe con 120 meses
 
-El bloque inicial del notebook 14 repite el contraste directo sobre las cuatro cuentas vigentes de momentum. La hipótesis de referencia es que la diferencia de Sharpe anualizado entre M1 y cada comparador es cero. Se mantienen los 480 meses emparejados, el escenario central, el bootstrap de 5.000 réplicas con bloques de 12 meses y los intervalos bilaterales del 95 % por comparación. Un intervalo completamente por encima de cero respaldaría una ventaja frente a ese comparador. Los tramos por década sirven para describir el resultado. [Ledoit y Wolf, apartado 3.2.2](https://www.econ.uzh.ch/apps/workingpapers/wp/iewwp320.pdf)
+La sección 7 del notebook 06 repite el contraste directo sobre las cuatro cuentas vigentes de momentum. La hipótesis de referencia es que la diferencia de Sharpe anualizado entre M1 y cada comparador es cero. Se mantienen los 480 meses emparejados, el escenario central, el bootstrap de 5.000 réplicas con bloques de 12 meses y los intervalos bilaterales del 95 % por comparación. Un intervalo completamente por encima de cero respaldaría una ventaja frente a ese comparador. Los tramos por década sirven para describir el resultado. [Ledoit y Wolf, apartado 3.2.2](https://www.econ.uzh.ch/apps/workingpapers/wp/iewwp320.pdf)
 
 | Comparador | Sharpe del comparador | Diferencia M1 menos comparador | IC del 95 % | Valor p bilateral |
 |---|---:|---:|---:|---:|
@@ -93,4 +93,4 @@ El inventario recoge los identificadores registrados por regla en el desarrollo 
 | Comparación por bloques, reproducir predicciones y simular | 4 | 4 |
 | Predicciones CPCV, preparar recorrido cronológico si se incluye | 2 | 2 |
 
-La logística inicial con diez entradas y el último escalón por bloques comparten la especificación de variables e hiperparámetros, evaluada bajo dos diseños temporales. El inventario conserva ambos orígenes. Antes de los experimentos con 120 meses, el registro contenía 36 combinaciones de identificador y regla. Las secciones 47–48 construyen la matriz de ese recorrido. El inventario actualizado está en el bloque inicial del notebook 14. [Auditoría del registro y las cuentas](series_dsr_pbo.md#auditoría-del-registro-y-las-cuentas)
+La logística inicial con diez entradas y el último escalón por bloques comparten la especificación de variables e hiperparámetros, evaluada bajo dos diseños temporales. El inventario conserva ambos orígenes. Antes de los experimentos con 120 meses, el registro contenía 36 combinaciones de identificador y regla. La sección 8 del cuaderno 06 construye la matriz de ese recorrido. El inventario actualizado está en su sección 9. [Auditoría del registro y las cuentas](series_dsr_pbo.md#auditoría-del-registro-y-las-cuentas)

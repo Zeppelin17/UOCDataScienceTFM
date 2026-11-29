@@ -1,6 +1,6 @@
 # Sombras de la regresión logística
 
-Protocolo del notebook 12, fijado el 14 de noviembre de 2026. Se conocen ya las métricas iniciales del notebook 05. Las decisiones siguientes se fijan antes de calcular las sombras, sin presentarlas como anteriores al primer modelo.
+Protocolo de la sección 1 del notebook 06, fijado el 14 de noviembre de 2026. Se conocen ya las métricas iniciales del notebook 05. Las decisiones siguientes se fijan antes de calcular las sombras, sin presentarlas como anteriores al primer modelo.
 
 ## Objetivo y alcance
 
@@ -47,7 +47,7 @@ Se exige la lista completa de desplazamientos, con ambas reglas y métricas fini
 - Los JSON acompañantes describen el calendario, los desplazamientos, el modelo, la agregación, la regla del percentil y las limitaciones.
 - `outputs/experiments/logistic_shadow_trials.jsonl`: inicio y resultado o fallo del recorrido, identificado como referencia de sombras de la variante del 05. Las 642 rotaciones se distinguen de configuraciones candidatas para la selección posterior; tampoco equivalen a ensayos independientes para DSR.
 
-Las salidas del 05 y su historial permanecen intactos. Recalcular cualquiera de las tablas logísticas de la sección 3 del 05 retira las dos tablas del 12. Regenerar las entradas anteriores también las retira. Repetir el cribado 04 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
+Las salidas del 05 y su historial permanecen intactos. Recalcular cualquiera de las tablas logísticas de la sección 3 del 05 retira las dos tablas de la sección 1 del 06. Regenerar las entradas anteriores también las retira. Repetir el cribado 04 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
 
 ## Comprobaciones esenciales
 

@@ -168,7 +168,7 @@ def run_overfitting(root: Path) -> tuple[dict[str, pd.DataFrame], dict]:
 
     matrix, source = read_result(root, SELECTION_RETURNS)
     if source.get("test_interval") != TEST_INTERVAL or not source.get("attempt"):
-        raise ValueError("Repite las secciones 47–48 con la matriz de desarrollo de 1950–1989.")
+        raise ValueError("Repite la sección 8 del cuaderno 06 con la matriz de desarrollo de 1950–1989.")
     candidates = matrix.loc[matrix.role.eq("candidate")].copy()
     candidates["excess"] = candidates.net_return - candidates.rf_return
     dsr, pbo, details = [], [], []

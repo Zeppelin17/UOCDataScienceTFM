@@ -42,7 +42,7 @@ La sección 9 del notebook 05 se puede ejecutar con las entradas de 01/03 y las 
 
 Cada candidato por regla es una configuración nueva y se registra antes de ajustar en `outputs/experiments/forest_trials.jsonl`, con fin o fallo. Los años y árboles no se cuentan como configuraciones nuevas. Repetir la misma lista y parámetros conserva su identidad, pero no borra intentos ni decisiones ya observados. El registro no determina por sí solo el número efectivo de ensayos del futuro DSR/PBO.
 
-Regenerar datos, características, etiquetas o publicar M0/M1/M2 logísticos retira estas cuatro tablas. Repetir el cribado del 04, los calendarios, CPCV, M3 logístico, las retiradas, los cuadernos 12 y 13 o las cuentas económicas las conserva: no son entradas del bosque. Publicar el bosque conserva las referencias previas. No se modifica la memoria automáticamente; las referencias bibliográficas ya previstas para árboles/bosques se revisarán al redactar el apartado correspondiente.
+Regenerar datos, características, etiquetas o publicar M0/M1/M2 logísticos retira estas cuatro tablas. Repetir el cribado del 04, los calendarios, CPCV, M3 logístico, las retiradas, las secciones 1 y 2 del 06 o las cuentas económicas las conserva: no son entradas del bosque. Publicar el bosque conserva las referencias previas. No se modifica la memoria automáticamente; las referencias bibliográficas ya previstas para árboles/bosques se revisarán al redactar el apartado correspondiente.
 
 ## Resultado de la ejecución local
 

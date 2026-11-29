@@ -115,13 +115,13 @@ def test_economic_notebook_independent_section_history_and_invalidation(tmp_path
     monkeypatch.setattr(plt, "show", lambda: None)
     monkeypatch.setattr("tfm.economics.load_economic_inputs", lambda root: economic_inputs())
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
-    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1]/"notebooks/06_validacion_del_filtro.ipynb").read_text())
     namespace = {}
     cells = [c for c in notebook["cells"] if c["cell_type"] == "code" and "economics" in c.get("metadata", {}).get("tags", [])]
     assert len(cells) == 4
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:economics", "exec"), namespace)
+        exec(compile("".join(cell["source"]), "06:economics", "exec"), namespace)
     plt.close("all")
     for name in RESULT_NAMES:
         saved, info = read_result(tmp_path, name)
@@ -199,12 +199,12 @@ def test_reference_economics_notebook_uses_only_m1_and_keeps_the_same_benchmarks
     monkeypatch.setattr("tfm.data.load_monthly", lambda root: monthly)
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr(plt, "show", lambda: None)
-    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1]/"notebooks/06_validacion_del_filtro.ipynb").read_text())
     cell, = [c for c in notebook["cells"] if c["cell_type"] == "code"
              and "economics-120" in c["metadata"].get("tags", [])]
     assert cell["execution_count"] is None and not cell["outputs"]
     namespace = {}
-    exec(compile("".join(cell["source"]), "14:economics-120", "exec"), namespace)
+    exec(compile("".join(cell["source"]), "06:economics-120", "exec"), namespace)
     plt.close("all")
 
     decisions, simulations, metrics = REFERENCE_ECONOMIC_RESULTS

@@ -84,4 +84,4 @@ Pasan las 58 pruebas del proyecto, incluidas las cuatro comprobaciones del incre
 
 ## Continuación del experimento
 
-El notebook 12 aplica el [protocolo de sombras de la logística](sombras_logistica.md). Lee estas salidas sin volver a ajustar el modelo original y guarda su comparación aparte. Sus criterios se fijan después de conocer las métricas anteriores y antes de calcular las sombras. El estado pendiente de sombras en los informes originales del 05 describe su alcance; la comparación posterior pertenece a los informes del 12.
+La sección 1 del notebook 06 aplica el [protocolo de sombras de la logística](sombras_logistica.md). Lee estas salidas sin volver a ajustar el modelo original y guarda su comparación aparte. Sus criterios se fijan después de conocer las métricas anteriores y antes de calcular las sombras. El estado pendiente de sombras en los informes originales del 05 describe su alcance; la comparación posterior pertenece a los informes de sombras de la sección 1 del 06.

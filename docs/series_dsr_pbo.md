@@ -1,6 +1,6 @@
 # Series mensuales para DSR y PBO
 
-Las secciones 47–48 del notebook 14 preparan y guardan una matriz de retornos netos de enero de 1950 a diciembre de 1989. El conjunto de variantes se fija antes de simular las cuentas nuevas. La comparación se hará por separado para momentum y reversión, porque cada una parte de una regla de inversión distinta.
+La sección 8 del notebook 06 prepara y guardan una matriz de retornos netos de enero de 1950 a diciembre de 1989. El conjunto de variantes se fija antes de simular las cuentas nuevas. La comparación se hará por separado para momentum y reversión, porque cada una parte de una regla de inversión distinta.
 
 ## Qué entra en la comparación
 
@@ -19,15 +19,15 @@ El último escalón por bloques representa la especificación de logística con 
 
 ## Cómo se construyen las cuentas
 
-Se leen las probabilidades cronológicas guardadas y se reproducen en memoria los cuatro recorridos por bloques partiendo de la misma referencia M1. Las cuentas usan el umbral estricto de 0,5 y el motor contable de las secciones 19–22. Una señal activa exige una probabilidad válida. Tras aplicar el filtro se conserva la dirección de la regla y se simula una cuenta continua, con los mismos dividendos aproximados, efectivo, costes y liquidación que en la evaluación anterior. Las cuentas M1–M3 y la de reversión con RF_M1, si está guardada, deben reproducir exactamente sus retornos previos.
+Se leen las probabilidades cronológicas guardadas y se reproducen en memoria los cuatro recorridos por bloques partiendo de la misma referencia M1. Las cuentas usan el umbral estricto de 0,5 y el motor contable de la sección 3 del cuaderno 06. Una señal activa exige una probabilidad válida. Tras aplicar el filtro se conserva la dirección de la regla y se simula una cuenta continua, con los mismos dividendos aproximados, efectivo, costes y liquidación que en la evaluación anterior. Las cuentas M1–M3 y la de reversión con RF_M1, si está guardada, deben reproducir exactamente sus retornos previos.
 
 La tabla `development_selection_returns.parquet` reúne **20.160 filas**. Cada regla tiene 16 filtros y 5 comparadores, todos con 480 meses. Cada fila contiene la regla, la función de la cuenta en la comparación, el identificador de la variante o referencia, el mes, el retorno neto y el retorno del efectivo. El JSON conserva los supuestos y el origen de las predicciones. Cambiar las tablas de origen exige regenerar esta salida.
 
-Las secciones 49–51 usan estas series sincronizadas para el DSR y el PBO. El periodo desde 1990 queda reservado hasta autorización expresa. [Método y resultados](dsr_pbo.md)
+El cálculo de DSR y PBO de la misma sección usa estas series sincronizadas para el DSR y el PBO. El periodo desde 1990 queda reservado hasta autorización expresa. [Método y resultados](dsr_pbo.md)
 
 ## Auditoría del registro y las cuentas
 
-La sección «Inventario para DSR y PBO» del bloque inicial del notebook 14 coteja el registro de experimentos con las salidas guardadas. La unidad es una configuración de filtro por regla. Los eventos de inicio y cierre forman un intento. Las ejecuciones repetidas, los reajustes anuales y las comprobaciones CPCV de una configuración ya registrada conservan su función de validación. M0, las sombras y los comparadores fijos quedan fuera del recuento de filtros.
+La sección «Inventario para DSR y PBO» de la sección 9 del notebook 06 coteja el registro de experimentos con las salidas guardadas. La unidad es una configuración de filtro por regla. Los eventos de inicio y cierre forman un intento. Las ejecuciones repetidas, los reajustes anuales y las comprobaciones CPCV de una configuración ya registrada conservan su función de validación. M0, las sombras y los comparadores fijos quedan fuera del recuento de filtros.
 
 En cada regla hay 56 intentos completados y 20 identificadores de variantes. La logística de diez variables del notebook 05 y el último escalón por bloques de la sección 10 del 05 usan las mismas diez entradas, el mismo modelo, la etiqueta central y los mismos costes. Verificamos esa equivalencia en el registro y contamos la especificación una vez, con la cuenta del recorrido cronológico. Clustered MDA sí cuenta por separado porque aplica selección de entradas en cada entrenamiento. M1 con calentamiento de 120 meses también cuenta por separado, porque cambia la preparación causal de las entradas.
 

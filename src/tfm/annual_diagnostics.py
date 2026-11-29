@@ -58,7 +58,7 @@ def build_annual_diagnostics(predictions: pd.DataFrame, features: pd.DataFrame) 
 
 
 def load_annual_diagnostics(root: Path) -> dict:
-    """Leer salidas del 14 y contrastarlas sin entrenar, publicar o descargar."""
+    """Leer salidas del cuaderno 05 y contrastarlas sin entrenar, publicar o descargar."""
     from tfm.data import read_result
 
     forest, forest_report = read_result(root, "forest_walk_forward_predictions")
@@ -69,7 +69,7 @@ def load_annual_diagnostics(root: Path) -> dict:
             or forest_report.get("reference_attempt") != logistic_report.get("reference_attempt")
             or forest_report.get("baseline_attempt") != logistic_report.get("baseline_attempt")
             or forest_report.get("baseline_attempt") != baseline_report.get("attempt")):
-        raise ValueError("El diagnóstico requiere logística y bosque con las mismas referencias del 14.")
+        raise ValueError("El diagnóstico requiere logística y bosque con las mismas referencias del cuaderno 05.")
     shared = [*KEYS, "probability_naive", "probability_logistic", "probability_regime"]
     try:
         pd.testing.assert_frame_equal(forest[shared].sort_values(KEYS).reset_index(drop=True),
@@ -101,5 +101,5 @@ def load_annual_diagnostics(root: Path) -> dict:
             pd.testing.assert_frame_equal(current.sort_values(keys).reset_index(drop=True),
                 stored.sort_values(keys).reset_index(drop=True), check_exact=True)
     except (AssertionError, KeyError) as exc:
-        raise ValueError("Las métricas o recuentos guardados no coinciden con las predicciones actuales del 14.") from exc
+        raise ValueError("Las métricas o recuentos guardados no coinciden con las predicciones actuales del cuaderno 05.") from exc
     return result

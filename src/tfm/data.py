@@ -322,7 +322,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
     if name == SELECTION_RETURNS:
         table, summary = _read_table(root, name)
         if summary.get("status") != "passed":
-            raise ValueError("Repite las secciones 47–48 del notebook 14 para preparar las series.")
+            raise ValueError("Repite la sección 8 del notebook 06 para preparar las series.")
         validate_selection_returns(table)
         return table, summary
     if name in (*SCREENING_RESULTS, *VALIDATION_RESULTS, *REGIME_VALIDATION_RESULTS, *REGIME_REFERENCE_RESULTS, *REFERENCE_ECONOMIC_RESULTS, *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *LOGISTIC_RESULTS, *MODEL_SHADOW_RESULTS, *MDA_RESULTS, *WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS, *CPCV_REGIME_RESULTS, *MOMENTUM_SHADOW_RESULTS, *REFERENCE_SHADOW_RESULTS, *ECONOMIC_RESULTS, *FOREST_RESULTS, *BOOSTING_RESULTS, *EBM_RESULTS, *FOREST_ECONOMIC_RESULTS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS):
@@ -560,17 +560,17 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         table = pd.read_parquet(path)
     except FileNotFoundError as exc:
         if name in AUDITED_OVERFITTING_RESULTS:
-            raise ValueError("Faltan DSR y PBO actualizados; ejecuta su celda en el notebook 14.") from exc
+            raise ValueError("Faltan DSR y PBO actualizados; ejecuta la sección 9 del notebook 06.") from exc
         if name in OVERFITTING_RESULTS:
-            raise ValueError("Faltan DSR y PBO; ejecuta las secciones 49–51 del notebook 14.") from exc
+            raise ValueError("Faltan DSR y PBO; ejecuta la sección 8 del notebook 06.") from exc
         if name == SELECTION_RETURNS:
-            raise ValueError("Faltan las series económicas; ejecuta las secciones 47–48 del notebook 14.") from exc
+            raise ValueError("Faltan las series económicas; ejecuta la sección 8 del notebook 06.") from exc
         if name in REFERENCE_SHADOW_RESULTS:
-            raise ValueError("Faltan las sombras de M1 con 120 meses; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Faltan las sombras de M1 con 120 meses; ejecuta la sección 6 del notebook 06.") from exc
         if name in MOMENTUM_SHADOW_RESULTS:
-            raise ValueError("Faltan las sombras de momentum M1; ejecuta las secciones 42–43 del notebook 14.") from exc
+            raise ValueError("Faltan las sombras de momentum M1; ejecuta la sección 6 del notebook 06.") from exc
         if name in FOREST_ECONOMIC_RESULTS:
-            raise ValueError("Falta la cuenta del bosque; ejecuta las secciones 40–41 del notebook 14.") from exc
+            raise ValueError("Falta la cuenta del bosque; ejecuta la sección 4 del notebook 06.") from exc
         if name in EBM_RESULTS:
             raise ValueError("Falta EBM; ejecuta la sección 13 del notebook 05.") from exc
         if name in BOOSTING_RESULTS:
@@ -578,19 +578,19 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in FOREST_RESULTS:
             raise ValueError("Falta random forest; ejecuta la sección 9 del notebook 05.") from exc
         if name in REFERENCE_ECONOMIC_RESULTS:
-            raise ValueError("Faltan las cuentas de M1 con 120 meses; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Faltan las cuentas de M1 con 120 meses; ejecuta la sección 5 del notebook 06.") from exc
         if name in ECONOMIC_RESULTS:
-            raise ValueError("Falta la evaluación económica; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Falta la evaluación económica; ejecuta la sección 3 del notebook 06.") from exc
         if name in CPCV_REGIME_RESULTS:
             raise ValueError("Faltan comparaciones CPCV; ejecuta la sección 8 del notebook 05.") from exc
         if name in (*WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS):
             raise ValueError("Faltan resultados cronológicos; ejecuta el bloque correspondiente de la sección 7 del notebook 05.") from exc
         if name in MDA_RESULTS:
-            raise ValueError("Faltan resultados de selección de grupos; ejecuta el notebook 13.") from exc
+            raise ValueError("Faltan resultados de selección de grupos; ejecuta la sección 2 del notebook 06.") from exc
         if name in LOGISTIC_RESULTS:
             raise ValueError("Faltan resultados de la logística; ejecuta la sección de logística del notebook 05.") from exc
         if name in MODEL_SHADOW_RESULTS:
-            raise ValueError("Faltan las sombras del modelo; ejecuta el notebook 12.") from exc
+            raise ValueError("Faltan las sombras del modelo; ejecuta la sección 1 del notebook 06.") from exc
         if name in REGIME_VALIDATION_RESULTS:
             raise ValueError("Faltan las particiones CPCV con 120 meses; ejecuta la sección 1 del notebook 05.") from exc
         if name in REGIME_REFERENCE_RESULTS:

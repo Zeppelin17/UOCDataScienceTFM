@@ -120,7 +120,7 @@ def _read_development_economics(root: Path) -> tuple[pd.DataFrame, dict]:
     accounts, linear = read_result(root, ECONOMIC_RESULTS[1])
     if (linear.get("test_interval") != TEST_INTERVAL or linear.get("experiment_status") != "completed"
             or linear.get("decision_policy") != DECISION_POLICY or not linear.get("attempt")):
-        raise ValueError("Ejecuta las secciones 19–22 del notebook 14 para preparar las cuentas de desarrollo.")
+        raise ValueError("Ejecuta la sección 3 del notebook 06 para preparar las cuentas de desarrollo.")
     return accounts, linear
 
 
@@ -185,7 +185,7 @@ def load_development_accounts(root: Path) -> tuple[pd.DataFrame, pd.Series, dict
                 or forest.get("decision_policy") != DECISION_POLICY or forest.get("model") != "RF_M1"
                 or forest.get("rule") != "reversal" or forest.get("parameters") != linear["parameters"]
                 or forest.get("source_attempts", {}).get("economic_references") != linear["attempt"]):
-            raise ValueError("Ejecuta las secciones 40–41 del notebook 14 con las cuentas de desarrollo actuales.")
+            raise ValueError("Ejecuta la sección 4 del notebook 06 con las cuentas de desarrollo actuales.")
         forest_returns, forest_risk_free = aligned_accounts(forest_accounts, set(REPORT_LABELS))
         references = list(forest_returns.columns.drop(FOREST_ACCOUNT))
         if (not np.array_equal(forest_risk_free, risk_free)

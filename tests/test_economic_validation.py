@@ -56,11 +56,11 @@ def test_reference_sharpe_notebook_checks_origin_and_keeps_accounts_untouched(tm
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
     monkeypatch.setattr(plt, "show", lambda: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cell, = [c for c in notebook["cells"] if c["id"] == "paired-sharpe-120-01"]
     assert cell["execution_count"] is None and not cell["outputs"]
     namespace = {}
-    exec(compile("".join(cell["source"]), "14:paired-sharpe-120", "exec"), namespace)
+    exec(compile("".join(cell["source"]), "06:paired-sharpe-120", "exec"), namespace)
 
     pairs = namespace["pares_120"]
     excess = accounts.pivot(index="period", columns="strategy", values="net_return") - .001
@@ -108,14 +108,14 @@ def test_notebook_leaves_inputs_intact_and_matches_completed_origin(tmp_path, mo
     before = {path: path.read_bytes() for path in tmp_path.rglob("*") if path.is_file()}
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"
              and "economic-validation" in cell["metadata"].get("tags", [])]
     assert len(cells) == 3
     namespace = {}
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:economic-validation", "exec"), namespace)
+        exec(compile("".join(cell["source"]), "06:economic-validation", "exec"), namespace)
     tables = namespace["contraste_economico"]
     assert len(tables["comparisons"]) == 3 and tables["comparisons"].months.eq(480).all()
     assert len(tables["decades"]) == 12 and tables["decades"].months.eq(120).all()
@@ -158,12 +158,12 @@ def test_notebook_reads_capital_gaps_in_a_clean_kernel(tmp_path, monkeypatch):
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
     monkeypatch.setattr(plt, "show", lambda: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cell, = [c for c in notebook["cells"] if c["cell_type"] == "code"
              and "momentum-capital-gap" in c["metadata"].get("tags", [])]
     assert cell["execution_count"] is None and not cell["outputs"]
     namespace = {}
-    exec(compile("".join(cell["source"]), "14:momentum-capital-gap", "exec"), namespace)
+    exec(compile("".join(cell["source"]), "06:momentum-capital-gap", "exec"), namespace)
     for index, name in enumerate(SHARPE_REFERENCES, start=1):
         monthly_gap = np.log1p(candidate_returns) - np.log1p(.001 * index)
         expected = np.cumsum(monthly_gap)

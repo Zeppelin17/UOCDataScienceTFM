@@ -131,14 +131,14 @@ def test_notebook_publishes_controls_linked_to_the_matrix(tmp_path, monkeypatch)
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
     monkeypatch.setattr(plt, "show", lambda: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     cells = [c for c in notebook["cells"] if c["cell_type"] == "code"
              and "overfitting" in c["metadata"].get("tags", [])]
     assert len(cells) == 3
     namespace = {}
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:overfitting", "exec"), namespace)
+        exec(compile("".join(cell["source"]), "06:overfitting", "exec"), namespace)
     plt.close("all")
     for name, rows in zip(RESULT_NAMES, (32, 2, 25740), strict=True):
         saved, info = read_result(tmp_path, name)

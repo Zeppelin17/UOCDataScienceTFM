@@ -1,4 +1,4 @@
-"""Separación interna, grupos correlacionados, selección vacía y flujo del notebook 13."""
+"""Separación interna, grupos correlacionados, selección vacía y selección de grupos del notebook 06."""
 
 import json
 from pathlib import Path
@@ -115,12 +115,12 @@ def test_notebook_results_history_and_dependencies(tmp_path, monkeypatch):
     original_log = tmp_path / "outputs/experiments/logistic_trials.jsonl"
     original_history = original_log.read_bytes()
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/13_seleccion_clustered_mda.ipynb").read_text())
+    notebook = json.loads((Path(__file__).parents[1] / "notebooks/06_validacion_del_filtro.ipynb").read_text())
     namespace = {}
     for cell in notebook["cells"]:
-        if cell["cell_type"] == "code":
+        if cell["cell_type"] == "code" and cell["id"].startswith("clustered-mda-"):
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "13_seleccion_clustered_mda.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), "06_validacion_del_filtro.ipynb", "exec"), namespace)
     plt.close("all")
     report = namespace["informe"]
     assert report["experiment_status"] == "completed" and report["skill_gate_status"] == "pending_selected_pipeline_shadows"

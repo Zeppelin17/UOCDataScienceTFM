@@ -77,6 +77,6 @@ def test_boosting_notebook_validates_and_preserves_reference_predictions(tmp_pat
     assert [event["status"] for event in events] == ["started", "completed"] * 2
     save_result(tmp_path, "forest_walk_forward_metrics", forest_metrics, {**forest_report, "attempt": "other"})
     assert not any((tmp_path / f"data/processed/{name}.parquet").exists() for name in RESULT_NAMES)
-    with pytest.raises(ValueError, match="sección de random forest"):
+    with pytest.raises(ValueError, match="sección 9 del notebook 05"):
         run_boosting(tmp_path)
     assert len(history.read_text().splitlines()) == 4

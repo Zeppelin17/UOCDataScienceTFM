@@ -1,6 +1,6 @@
 # DSR y PBO en el desarrollo
 
-Las secciones 49–51 del notebook 14 usan la matriz de retornos de enero de 1950 a diciembre de 1989. Se aplica el mismo protocolo a momentum y reversión por separado. El universo es el de las 16 variantes cronológicas por regla fijadas en [la matriz de selección](series_dsr_pbo.md). Las cinco referencias sirven para las comparaciones económicas. Cada dato es el retorno mensual después de costes menos el retorno del efectivo del mismo mes. El periodo desde 1990 queda reservado.
+La sección 8 del notebook 06 usa la matriz de retornos de enero de 1950 a diciembre de 1989. Se aplica el mismo protocolo a momentum y reversión por separado. El universo es el de las 16 variantes cronológicas por regla fijadas en [la matriz de selección](series_dsr_pbo.md). Las cinco referencias sirven para las comparaciones económicas. Cada dato es el retorno mensual después de costes menos el retorno del efectivo del mismo mes. El periodo desde 1990 queda reservado.
 
 ## DSR
 
@@ -34,7 +34,7 @@ Se guardan `development_dsr` (32 filas), `development_pbo` (dos) y `development_
 
 ## Actualización del diagnóstico
 
-El bloque inicial del notebook 14 incorpora las cuentas de M1 y M2 con 120 meses de calentamiento a las 16 variantes anteriores. La cuenta de M2 se simula con sus probabilidades cronológicas ya guardadas. Aplica el umbral estricto de 0,5 y los mismos costes, dividendos y retornos del efectivo, desde enero de 1950 hasta diciembre de 1989. El registro de la búsqueda cuenta 19 configuraciones por regla. Clustered MDA se evaluó mediante CPCV y queda representado en el recuento de la búsqueda.
+La sección 9 del notebook 06 incorpora las cuentas de M1 y M2 con 120 meses de calentamiento a las 16 variantes anteriores. La cuenta de M2 se simula con sus probabilidades cronológicas ya guardadas. Aplica el umbral estricto de 0,5 y los mismos costes, dividendos y retornos del efectivo, desde enero de 1950 hasta diciembre de 1989. El registro de la búsqueda cuenta 19 configuraciones por regla. Clustered MDA se evaluó mediante CPCV y queda representado en el recuento de la búsqueda.
 
 Para el DSR estimamos el número efectivo sobre la matriz de correlaciones de Pearson de los **retornos mensuales netos** de las cuentas disponibles. El método de correlación media calcula `1 + (M − 1) × (1 − ρ̄)` con la media fuera de la diagonal y limita el resultado a `M` si esa media es negativa. El método espectral pedido por el tutor calcula `(Σλᵢ)² / Σλᵢ²` con los autovalores de la misma matriz. El menor de los dos valores, redondeado hacia arriba como en el diagnóstico anterior, fija el extremo optimista. El total auditado fija el extremo conservador. [Bailey y López de Prado, ecuación (2) y apéndice A.3](https://www.davidhbailey.com/dhbpapers/deflated-sharpe.pdf)
 
