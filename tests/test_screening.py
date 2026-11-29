@@ -207,8 +207,10 @@ def test_partial_shadow_does_not_define_a_family_maximum():
 
 def test_notebook_continuous_response_persistence_and_invalidations(tmp_path, monkeypatch):
     pytest.importorskip("IPython")
-    import matplotlib
+    matplotlib = pytest.importorskip("matplotlib")
     matplotlib.use("Agg")
+    pyplot = pytest.importorskip("matplotlib.pyplot")
+    monkeypatch.setattr(pyplot, "show", lambda: pyplot.close("all"))
     prices, industries, baa, aaa = feature_inputs()
     rng = np.random.default_rng(92)
     prices["price_monthly_mean"] = 100*np.exp(np.cumsum(rng.normal(.003, .03, len(prices))))
