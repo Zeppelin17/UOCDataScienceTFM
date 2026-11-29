@@ -75,6 +75,10 @@ def test_isolated_months_future_independence_and_invalid_inputs():
 
 def test_notebook_persistence_stale_features_and_dependency_invalidations(tmp_path, monkeypatch):
     pytest.importorskip("IPython")
+    matplotlib = pytest.importorskip("matplotlib")
+    matplotlib.use("Agg")
+    pyplot = pytest.importorskip("matplotlib.pyplot")
+    monkeypatch.setattr(pyplot, "show", lambda: pyplot.close("all"))
     workbook(monkeypatch)
     shiller = tmp_path / "original.xls"; shiller.write_bytes(XLS_SIGNATURE + b"synthetic")
     french = tmp_path / "original.zip"
