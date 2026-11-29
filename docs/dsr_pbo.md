@@ -70,4 +70,68 @@ La lectura frente a 0,95 es la misma en ambos extremos para todas las cuentas. L
 
 En momentum, la elección del máximo Sharpe cae por debajo de la mediana en el complemento en aproximadamente seis de cada diez divisiones, aunque el Sharpe complementario casi siempre es positivo. En reversión, la posición relativa del ganador se mantiene con más frecuencia, pero en alrededor de seis de cada diez divisiones su Sharpe es negativo en el complemento. Las divisiones comparten meses. Ambos resultados describen la búsqueda en el periodo de desarrollo.
 
-Las cinco tablas `development_audited_*` guardan la comparación económica de M1 y M2, las series ampliadas, las horquillas del DSR, el PBO de ambos conjuntos y el detalle de las 12.870 divisiones por regla del conjunto ampliado. Los informes enlazan los intentos que produjeron las entradas y consignan la cobertura de 18 de 19 configuraciones.
+En esta auditoría, las cinco tablas `development_audited_*` guardaban la comparación económica de M1 y M2, las series ampliadas, las horquillas del DSR, el PBO de ambos conjuntos y el detalle de las 12.870 divisiones por regla del conjunto ampliado. Los informes indicaban una cobertura de 18 de 19 configuraciones.
+
+## Ampliación a las otras familias con 120 meses
+
+La auditoría vigente añade las cuentas cronológicas de random forest,
+gradient boosting y EBM con las entradas de M1 y la preparación de 120 meses.
+Conserva una sola cuenta para la logística M1 de 120 meses. Se comprueba que
+las cuentas y sus intentos correspondan a la referencia vigente y que
+compartan los 480 meses, los costes, el retorno del efectivo y las
+referencias de la matriz anterior. Las tres configuraciones nuevas se
+identifican por separado de sus equivalentes con 36 meses.
+
+El DSR se calcula sobre las 21 cuentas comparables y usa las configuraciones
+probadas del registro para el extremo conservador. Con los experimentos
+previstos son 22 por regla. Clustered MDA continúa en ese recuento porque
+formó parte de la búsqueda en CPCV. Para el extremo optimista se mantiene
+el menor número efectivo entre correlación media y autovalores, redondeado
+hacia arriba. Los dos extremos usan la misma varianza muestral de los
+Sharpes mensuales sobre el efectivo de las 21 cuentas.
+
+El PBO compara los universos de 16, 18 y 21 cuentas con las mismas
+divisiones, criterio de Sharpe y tratamiento de empates. Por separado se
+indica en qué porcentaje de divisiones el ganador obtiene un Sharpe negativo
+en el complemento. El diagnóstico mide el efecto de ampliar la búsqueda y
+mantiene el criterio predictivo acordado para elegir el filtro. Utiliza
+exclusivamente retornos de desarrollo de 1950 a 1989.
+
+### Resultados con 21 cuentas por regla
+
+La matriz conserva los 480 meses de las 21 cuentas por regla. Las 22
+configuraciones probadas incluyen Clustered MDA, la única con evaluación
+solo CPCV en este inventario.
+
+| Regla | N por correlación media | N por autovalores | N optimista aplicado | N conservador |
+|---|---:|---:|---:|---:|
+| Momentum | 3,954 | 1,340 | 2 | 22 |
+| Reversión | 9,801 | 2,458 | 3 | 22 |
+
+El veredicto frente a 0,95 se mantiene en ambos extremos para las 21 cuentas
+de cada regla. Todas las de momentum superan ese valor y todas las de
+reversión quedan por debajo. Momentum M1 con 120 meses tiene DSR entre
+0,999848 y 0,999981. El bosque de reversión con 120 meses obtiene un Sharpe
+descriptivo de 0,130 y un DSR entre 0,198704 y 0,534320.
+
+| Regla | Cuentas | PBO estricto | Divisiones en la mediana | Ganador con Sharpe negativo en el complemento |
+|---|---:|---:|---:|---:|
+| Momentum | 16 | 60,85 % | 0 | 0,05 % |
+| Momentum | 18 | 60,92 % | 0 | 0,05 % |
+| Momentum | 21 | 37,02 % | 206 | 0,05 % |
+| Reversión | 16 | 25,06 % | 0 | 61,50 % |
+| Reversión | 18 | 22,33 % | 0 | 61,51 % |
+| Reversión | 21 | 20,58 % | 354 | 54,56 % |
+
+Con 21 cuentas hay una posición central. Si se incluyeran en el numerador las
+veces que el ganador queda en la mediana, la proporción pasaría a 38,62 % en
+momentum y 23,33 % en reversión. La reducción es clara en momentum y la
+dirección de la pequeña diferencia de reversión depende de la convención.
+El PBO publicado conserva el criterio estricto. Añadir cuentas cambia tanto
+el conjunto del que sale el ganador como su clasificación en el
+complemento. Las dos lecturas pertenecen al mismo periodo de desarrollo.
+
+Las tablas `development_audited_*` guardan la matriz de 21 cuentas, el DSR
+del conjunto vigente, el PBO de los tres universos y el detalle de las
+12.870 divisiones por regla para el conjunto vigente. El cuaderno 06 muestra
+las horquillas de los filtros con 120 meses y exporta las 21 series por regla.

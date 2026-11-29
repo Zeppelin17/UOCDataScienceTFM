@@ -17,6 +17,7 @@ from tfm.feature_blocks import BLOCKS, VARIANTS as BLOCK_VARIANTS, fit_feature_b
 from tfm.forest import PROBABILITIES as FOREST_PROBABILITIES, VARIANTS as FOREST_VARIANTS
 from tfm.forest_economics import ACCOUNT as FOREST_ACCOUNT, RESULT_NAMES as FOREST_ECONOMIC_RESULTS
 from tfm.logistic import VARIANT as ALL_FEATURES_VARIANT
+from tfm.m1_families import FAMILIES
 from tfm.screening import RULES
 from tfm.simulation import simulate_baselines
 from tfm.walk_forward import SIGNAL_COLUMNS, build_walk_forward_splits
@@ -31,6 +32,8 @@ SELECTION_ALIASES = {ALL_FEATURES_VARIANT: BLOCK_VARIANTS["Con_regimen"]}
 M1_POLICY = "L2_M1_120"
 M2_POLICY = "L2_M2_compuestos_120"
 UPDATED_FILTERS = (*FILTERS, M1_POLICY, M2_POLICY)
+FAMILY_POLICIES = {model: f"{model}_120" for model in FAMILIES}
+AUDITED_FILTERS = (*UPDATED_FILTERS, *FAMILY_POLICIES.values())
 UPDATED_RETURNS = "development_audited_returns"
 
 
@@ -136,6 +139,14 @@ def validate_selection_returns(table: pd.DataFrame, *, filters: tuple[str, ...] 
         risk_free.append(rf)
     if not np.array_equal(risk_free[0], risk_free[1]) or table.net_return.le(-1).any():
         raise ValueError("Las reglas deben compartir el efectivo y conservar capital positivo.")
+
+
+def validate_audited_returns(table: pd.DataFrame, report: dict) -> None:
+    """Aceptar la matriz histórica de 18 cuentas y la vigente de 21."""
+    filters = report.get("filters", UPDATED_FILTERS)
+    if not isinstance(filters, (list, tuple)) or tuple(filters) not in (UPDATED_FILTERS, AUDITED_FILTERS):
+        raise ValueError("El informe no identifica un conjunto auditado de filtros.")
+    validate_selection_returns(table, filters=tuple(filters))
 
 
 def build_selection_returns(signals: pd.DataFrame, components: pd.DataFrame, forecasts: pd.DataFrame,

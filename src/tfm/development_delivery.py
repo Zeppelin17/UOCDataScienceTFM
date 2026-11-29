@@ -13,7 +13,7 @@ from tfm.overfitting_update import UPDATED_RESULTS
 from tfm.regime_m2 import RESULT_NAMES as M2_RESULTS
 from tfm.regime_reference import CPCV_RESULT_NAMES, REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
 from tfm.screening import RESULT_NAMES as SCREENING_RESULTS, RULES
-from tfm.selection_returns import M1_POLICY
+from tfm.selection_returns import FAMILY_POLICIES, M1_POLICY
 from tfm.walk_forward import INTERACTION_RESULTS, REGIME_RESULTS, RESULT_NAMES as WALK_RESULTS
 
 
@@ -122,7 +122,7 @@ def collect_development_delivery(root: Path) -> dict[str, pd.DataFrame]:
     dsr = load(UPDATED_RESULTS[2])[0]
     return {"screening": screening, "candidates": _candidate_tables(load),
             "economics": load(REFERENCE_ECONOMIC_RESULTS[2])[0],
-            "dsr": dsr.loc[dsr.policy.isin([M1_POLICY, "RF_M1"])],
+            "dsr": dsr.loc[dsr.policy.isin([M1_POLICY, "RF_M1", *FAMILY_POLICIES.values()])],
             "pbo": load(UPDATED_RESULTS[3])[0],
             "inventory": inventory,
             "returns": candidates[["rule", "configuration", "series", "period", "net_return", "rf_return"]]}

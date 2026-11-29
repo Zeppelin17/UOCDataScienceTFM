@@ -7,13 +7,15 @@ import pandas as pd
 
 from tfm.economic_validation import TEST_INTERVAL
 from tfm.economics import ACCOUNT_LABELS, DECISION_POLICY, REFERENCE_ECONOMIC_RESULTS, build_economic_decisions
+from tfm.m1_families import ECONOMIC_RESULTS as FAMILY_ACCOUNTS, VARIANTS as FAMILY_VARIANTS
 from tfm.overfitting import DSR_THRESHOLD, PBO_BLOCKS, audited_dsr, combinatorial_pbo
-from tfm.overfitting_audit import IN_MATRIX, READY_ACCOUNT, READY_PREDICTIONS, run_overfitting_audit
+from tfm.overfitting_audit import FAMILY_ADDITIONS, IN_MATRIX, READY_ACCOUNT, READY_PREDICTIONS, run_overfitting_audit
 from tfm.regime_m2 import RESULT_NAMES as M2_RESULTS, VARIANT as M2_VARIANT
 from tfm.regime_reference import REFERENCE_VARIANT
 from tfm.screening import RULES
-from tfm.selection_returns import (FILTERS, M1_POLICY, M2_POLICY, RESULT_NAME as SELECTION_RETURNS,
-                                   UPDATED_FILTERS, UPDATED_RETURNS, validate_selection_returns)
+from tfm.selection_returns import (AUDITED_FILTERS, FAMILY_POLICIES, FILTERS, M1_POLICY, M2_POLICY,
+                                   RESULT_NAME as SELECTION_RETURNS, UPDATED_FILTERS, UPDATED_RETURNS,
+                                   validate_selection_returns)
 from tfm.simulation import simulate_baselines, summarize_baselines
 
 
@@ -56,18 +58,21 @@ def run_updated_overfitting(root: Path) -> tuple[dict, dict]:
     audit, inventory = run_overfitting_audit(root, include_updated=False)
     summary = audit.set_index("rule")
     origins = inventory.set_index(["rule", "configuration"])
-    additions = {REFERENCE_VARIANT: READY_ACCOUNT, M2_VARIANT: READY_PREDICTIONS}
+    additions = {REFERENCE_VARIANT: READY_ACCOUNT, M2_VARIANT: READY_PREDICTIONS,
+                 **dict.fromkeys(FAMILY_ADDITIONS, READY_ACCOUNT)}
     for variant, status in additions.items():
-        coverage = origins.xs(variant, level="configuration")
-        if set(coverage.index) != set(RULES) or not coverage.status.eq(status).all():
-            raise ValueError("Ejecuta las celdas de cuentas de M1 y predicciones de M2 con 120 meses.")
+        coverage = inventory.loc[inventory.configuration.eq(variant)]
+        if set(coverage.rule) != set(RULES) or not coverage.status.eq(status).all():
+            raise ValueError("Prepara las cuentas de M1 y de las familias en el cuaderno 06 y las predicciones de M2 del 05.")
 
     matrix, previous = read_result(root, SELECTION_RETURNS)
     accounts, account_report = read_result(root, REFERENCE_ECONOMIC_RESULTS[1])
     forecasts, m2_report = read_result(root, M2_RESULTS[0])
-    m1_attempt = account_report["reference_attempt"]
-    m2_attempt = m2_report["attempt"]
-    for variant, attempt in ((REFERENCE_VARIANT, m1_attempt), (M2_VARIANT, m2_attempt)):
+    family_accounts, family_report = read_result(root, FAMILY_ACCOUNTS[0])
+    policies = {REFERENCE_VARIANT: M1_POLICY, M2_VARIANT: M2_POLICY, **FAMILY_ADDITIONS}
+    attempts = {REFERENCE_VARIANT: account_report["reference_attempt"], M2_VARIANT: m2_report["attempt"],
+                **{variant: family_report["variant_attempts"][model] for model, variant in FAMILY_VARIANTS.items()}}
+    for variant, attempt in attempts.items():
         if not origins.xs(variant, level="configuration").source_attempt.eq(attempt).all():
             raise ValueError("Las salidas han cambiado durante la auditoría. Repite la celda.")
     signals, _ = read_result(root, "shiller_signals")
@@ -76,28 +81,39 @@ def run_updated_overfitting(root: Path) -> tuple[dict, dict]:
     components = components.loc[components.period.between(*TEST_INTERVAL)].reset_index(drop=True)
     walk = forecasts.loc[forecasts.validation_scheme.eq("walk_forward")]
     returns, economics = extend_selection_returns(matrix, accounts, walk, signals, components, previous["parameters"])
+    fields = ["period", "net_return", "rf_return"]
+    rows = [family_accounts.loc[family_accounts.strategy.eq(f"{rule}_{model.lower()}"), fields]
+            .assign(rule=rule, policy=policy, role="candidate")
+            for rule in RULES for model, policy in FAMILY_POLICIES.items()]
+    returns = pd.concat([returns, *rows], ignore_index=True)
+    validate_selection_returns(returns, filters=AUDITED_FILTERS)
 
     dsr, pbo, splits = [], [], []
     for rule in RULES:
         rows = returns.loc[returns.rule.eq(rule) & returns.role.eq("candidate")]
-        net = rows.pivot(index="period", columns="policy", values="net_return").loc[:, list(UPDATED_FILTERS)]
+        net = rows.pivot(index="period", columns="policy", values="net_return").loc[:, list(AUDITED_FILTERS)]
         excess = net.sub(rows.drop_duplicates("period").set_index("period").rf_return, axis=0)
         registered = int(summary.loc[rule, "tested"])
         dsr.append(audited_dsr(net, excess, registered_trials=registered).assign(rule=rule))
         previous_pbo, _ = combinatorial_pbo(excess.loc[:, list(FILTERS)])
+        prior_120_pbo, _ = combinatorial_pbo(excess.loc[:, list(UPDATED_FILTERS)])
         updated_pbo, detail = combinatorial_pbo(excess)
         pbo.extend([{"rule": rule, "universe": "previous", **previous_pbo},
+                    {"rule": rule, "universe": "before_families", **prior_120_pbo},
                     {"rule": rule, "universe": "updated", **updated_pbo}])
         splits.append(detail.assign(rule=rule))
     uncovered = inventory.loc[~inventory.status.isin([IN_MATRIX, READY_ACCOUNT, READY_PREDICTIONS])]
     tables = (economics, returns, pd.concat(dsr, ignore_index=True), pd.DataFrame(pbo),
               pd.concat(splits, ignore_index=True))
     report = {"attempt": datetime.now(timezone.utc).isoformat(), "test_interval": TEST_INTERVAL,
-              "source_attempts": {"matrix": previous["attempt"], M1_POLICY: m1_attempt, M2_POLICY: m2_attempt},
-              "parameters": previous["parameters"], "decision_policy": DECISION_POLICY, "filters": list(UPDATED_FILTERS),
+              "source_attempts": {"matrix": previous["attempt"],
+                                  **{policy: attempts[variant] for variant, policy in policies.items()}},
+              "family_accounts_attempt": family_report["attempt"],
+              "parameters": previous["parameters"], "decision_policy": DECISION_POLICY, "filters": list(AUDITED_FILTERS),
               "registered_configurations": summary.tested.to_dict(),
               "configurations_without_accounts": uncovered[["rule", "configuration", "status"]].to_dict("records"),
               "dsr_threshold": DSR_THRESHOLD, "correlation_basis": "net_monthly_return",
               "sharpe_variance": "sample_variance_monthly_excess_sharpes_for_available_accounts",
-              "pbo_blocks": PBO_BLOCKS, "pbo_event": "below_median", "protocol": "docs/dsr_pbo.md#actualización-del-diagnóstico"}
+              "pbo_blocks": PBO_BLOCKS, "pbo_event": "below_median",
+              "protocol": "docs/dsr_pbo.md#ampliación-a-las-otras-familias-con-120-meses"}
     return dict(zip(UPDATED_RESULTS, tables, strict=True)), report

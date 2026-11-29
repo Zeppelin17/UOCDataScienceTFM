@@ -26,6 +26,7 @@ KEYS = ["split_id", "strategy", "target_period", "label"]
 FAMILIES = {"RF_M1": (forest_classifier, FOREST_PARAMETERS),
             "GB_M1": (boosting_classifier, BOOSTING_PARAMETERS),
             "EBM_M1": (ebm_classifier, EBM_PARAMETERS)}
+VARIANTS = {model: f"{model.lower()}_warmup120" for model in FAMILIES}
 MODELS = {"M0": "probability_naive", "L2_M1": "probability_logistic",
           **{name: f"probability_{name.lower()}" for name in FAMILIES}}
 PAIRS = [("L2_M1", name) for name in FAMILIES]
@@ -159,7 +160,7 @@ def run_m1_families_120(root: Path, *, progress=None) -> tuple[dict, dict]:
         attempt = datetime.now(timezone.utc).isoformat()
         attempts[model] = attempt
         record = {**report, "attempt": attempt, "batch_attempt": batch, "candidate": f"{model}_120",
-                  "variant": f"{model.lower()}_warmup120", "model_parameters": parameters,
+                  "variant": VARIANTS[model], "model_parameters": parameters,
                   "candidate_configurations_per_rule": 1}
 
         def append(status, **details):
@@ -257,3 +258,24 @@ def run_m1_family_economics(root: Path) -> tuple[dict, dict]:
         "variant_attempts": report["variant_attempts"], "min_history": REGIME_MIN_HISTORY, "test_interval": TEST_INTERVAL,
         "parameters": parameters, "decision_policy": DECISION_POLICY, "volatility_parameters": RISK_PARAMETERS,
         "model_probabilities": models, "protocol": PROTOCOL}
+
+
+def load_or_run_m1_family_economics(root: Path) -> tuple[dict, dict]:
+    """Reutilizar las mismas cuentas al revisar DSR/PBO y al mostrar las cuentas."""
+    from tfm.data import read_result, save_result
+
+    paths = root / "data/processed"
+    if all((paths / f"{name}.{suffix}").is_file()
+           for name in ECONOMIC_RESULTS for suffix in ("parquet", "json")):
+        _, predictions = read_result(root, RESULT_NAMES[0])
+        stored = {name: read_result(root, name) for name in ECONOMIC_RESULTS}
+        report = stored[ECONOMIC_RESULTS[0]][1]
+        if (report.get("attempt") and report.get("family_attempt") == predictions.get("attempt")
+                and report.get("reference_attempt") == predictions.get("reference_attempt")
+                and report.get("variant_attempts") == predictions.get("variant_attempts")
+                and all(info.get("attempt") == report["attempt"] for _, info in stored.values())):
+            return {name: table for name, (table, _) in stored.items()}, report
+    tables, report = run_m1_family_economics(root)
+    for name, table in tables.items():
+        save_result(root, name, table, report)
+    return tables, report

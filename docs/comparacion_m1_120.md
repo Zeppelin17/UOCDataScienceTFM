@@ -53,10 +53,9 @@ final.
 Se reutiliza el intento guardado de logística con 120 meses. Las tres familias
 añaden tres configuraciones por regla al registro, con los mismos ajustes
 tanto en su versión cronológica como en CPCV. Repetir una ejecución deja un
-nuevo intento de cada configuración. Los DSR y PBO ya publicados describen
-las 18 cuentas y 19 configuraciones del diagnóstico anterior. Para extender
-esa lectura habría que incorporar las tres cuentas comparables y su registro.
-La comparación usa objetivos hasta diciembre de 1989.
+nuevo intento de cada configuración. La auditoría ampliada incorpora estas
+tres series y cubre 21 cuentas de 22 configuraciones por regla. La comparación
+usa objetivos hasta diciembre de 1989. [DSR y PBO ampliados](dsr_pbo.md#ampliación-a-las-otras-familias-con-120-meses)
 
 ## Resultados del desarrollo
 

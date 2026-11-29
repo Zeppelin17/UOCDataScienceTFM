@@ -8,11 +8,15 @@ import pandas as pd
 
 from tfm.clustered_mda import VARIANT as MDA_VARIANT
 from tfm.economic_validation import TEST_INTERVAL, aligned_accounts, read_candidate_attempts
-from tfm.economics import DECISION_POLICY, REFERENCE_ECONOMIC_RESULTS
+from tfm.economics import DECISION_POLICY, REFERENCE_ECONOMIC_RESULTS, RISK_PARAMETERS
+from tfm.m1_families import (ECONOMIC_RESULTS as FAMILY_ACCOUNTS, FAMILIES, MODELS,
+                             RESULT_NAMES as FAMILY_RESULTS, VARIANTS as FAMILY_VARIANTS)
 from tfm.regime_m2 import KEYS, RESULT_NAMES as M2_RESULTS, VARIANT as M2_VARIANT
 from tfm.regime_reference import REFERENCE_VARIANT, WALK_FORWARD_RESULT_NAMES
 from tfm.screening import REGIME_MIN_HISTORY, RULES
-from tfm.selection_returns import FILTERS, M1_POLICY, M2_POLICY, RESULT_NAME, SELECTION_ALIASES, UPDATED_RETURNS
+from tfm.selection_returns import (AUDITED_FILTERS, FAMILY_POLICIES, FILTERS, M1_POLICY, M2_POLICY,
+                                   RESULT_NAME, SELECTION_ALIASES, UPDATED_RETURNS)
+from tfm.walk_forward import SIGNAL_COLUMNS
 
 
 IN_MATRIX = "En la matriz existente"
@@ -21,6 +25,7 @@ READY_ACCOUNT = "Cuenta comparable por incorporar"
 READY_PREDICTIONS = "Predicciones disponibles, cuenta pendiente"
 CPCV_ONLY = "Solo CPCV, sin cuenta cronológica"
 UNCOVERED = "Revisar resultados guardados"
+FAMILY_ADDITIONS = {variant: FAMILY_POLICIES[model] for model, variant in FAMILY_VARIANTS.items()}
 
 
 def _verify_attempt(completed: pd.DataFrame, variant: str, attempt: str) -> None:
@@ -68,6 +73,49 @@ def _check_reference_accounts(accounts: pd.DataFrame, matrix: pd.DataFrame) -> N
             raise ValueError("Los comparadores y el efectivo deben coincidir mes a mes con la matriz existente.")
 
 
+def _family_coverage(root: Path, reference_accounts: pd.DataFrame, shared: dict,
+                     reference_attempt: str, completed: pd.DataFrame) -> dict:
+    from tfm.data import read_result
+
+    accounts, report = read_result(root, FAMILY_ACCOUNTS[0])
+    _, predictions = read_result(root, FAMILY_RESULTS[0])
+    attempts = predictions.get("variant_attempts", {})
+    expected = {**shared, "decision_policy": DECISION_POLICY, "volatility_parameters": RISK_PARAMETERS,
+                "reference_attempt": reference_attempt, "family_attempt": predictions.get("attempt"),
+                "variant_attempts": attempts, "scope": "development_m1_family_economics_120",
+                "model_probabilities": {"M1": MODELS["L2_M1"], **{model: MODELS[model] for model in FAMILIES}}}
+    if (not report.get("attempt") or not expected["family_attempt"] or set(attempts) != set(FAMILIES)
+            or predictions.get("reference_attempt") != reference_attempt
+            or predictions.get("scope") != "development_m1_family_comparison_120"
+            or any(predictions.get(key) != value for key, value in shared.items())
+            or any(report.get(key) != value for key, value in expected.items())):
+        raise ValueError("Actualiza las cuentas de las familias con las predicciones vigentes de 120 meses.")
+    names = set(reference_accounts.strategy)
+    added = {f"{rule}_{model.lower()}" for rule in RULES for model in FAMILIES}
+    returns, _ = aligned_accounts(accounts, names | added)
+    if returns.le(-1).any().any():
+        raise ValueError("Las cuentas de las familias deben conservar capital positivo.")
+    keys = ["strategy", "period"]
+    fields = [*keys, "net_return", "rf_return"]
+    actual = accounts.loc[accounts.strategy.isin(names), fields].sort_values(keys).reset_index(drop=True)
+    expected = reference_accounts[fields].sort_values(keys).reset_index(drop=True)
+    if not actual.equals(expected):
+        raise ValueError("Las cuentas de las familias deben reproducir M1, los comparadores y el efectivo.")
+
+    coverage = {}
+    for model, variant in FAMILY_VARIANTS.items():
+        attempt = attempts[model]
+        _verify_attempt(completed, variant, attempt)
+        trial = completed.loc[completed.variant.eq(variant) & completed.attempt.eq(attempt)]
+        expected_spec = {"columns": sorted(SIGNAL_COLUMNS), "target": "label", "min_history": REGIME_MIN_HISTORY,
+                         "model_parameters": FAMILIES[model][1], "parameters": shared["parameters"]}
+        if (set(trial.rule) != set(RULES) or not trial.batch_attempt.eq(predictions["attempt"]).all()
+                or any(json.loads(spec) != expected_spec for spec in trial.specification)):
+            raise ValueError(f"La configuración registrada de {model} no coincide con el ajuste de 120 meses.")
+        coverage[variant] = (READY_ACCOUNT, FAMILY_POLICIES[model], attempt)
+    return coverage
+
+
 def _new_coverage(root: Path, matrix: pd.DataFrame, origin: dict, completed: pd.DataFrame) -> dict:
     from tfm.data import read_result
 
@@ -75,6 +123,7 @@ def _new_coverage(root: Path, matrix: pd.DataFrame, origin: dict, completed: pd.
     accounts_name, m2_name = REFERENCE_ECONOMIC_RESULTS[1], M2_RESULTS[0]
     has_accounts = (paths / f"{accounts_name}.parquet").is_file()
     has_m2 = (paths / f"{m2_name}.parquet").is_file()
+    has_families = (paths / f"{FAMILY_ACCOUNTS[0]}.parquet").is_file()
     if not (has_accounts or has_m2):
         return {}
     reference, info = read_result(root, WALK_FORWARD_RESULT_NAMES[1])
@@ -94,6 +143,8 @@ def _new_coverage(root: Path, matrix: pd.DataFrame, origin: dict, completed: pd.
             raise ValueError("Actualiza las cuentas de M1 con la referencia y los costes vigentes.")
         _check_reference_accounts(accounts, matrix)
         coverage[REFERENCE_VARIANT] = (READY_ACCOUNT, "Momentum / Reversión M1 · 120 meses", attempt)
+        if has_families:
+            coverage.update(_family_coverage(root, accounts, shared, attempt, completed))
 
     if has_m2:
         m2, report = read_result(root, m2_name)
@@ -141,6 +192,11 @@ def run_overfitting_audit(root: Path, *, include_updated: bool = True) -> tuple[
     if include_updated and updated_path.is_file():
         _, updated = read_result(root, UPDATED_RETURNS)
         updated_policies = {REFERENCE_VARIANT: M1_POLICY, M2_VARIANT: M2_POLICY}
+        if tuple(updated.get("filters", ())) == AUDITED_FILTERS:
+            updated_policies.update(FAMILY_ADDITIONS)
+            _, family_report = read_result(root, FAMILY_ACCOUNTS[0])
+            if updated.get("family_accounts_attempt") != family_report.get("attempt"):
+                raise ValueError("Repite el diagnóstico con las cuentas vigentes de las familias.")
         attempts = {"matrix": info["attempt"]}
         for variant, policy in updated_policies.items():
             if variant not in coverage:

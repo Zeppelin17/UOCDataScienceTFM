@@ -42,8 +42,8 @@ from tfm.forest_economics import RESULT_NAMES as FOREST_ECONOMIC_RESULTS
 from tfm.boosting import RESULT_NAMES as BOOSTING_RESULTS
 from tfm.ebm import RESULT_NAMES as EBM_RESULTS
 from tfm.m1_families import (ECONOMIC_RESULTS as M1_FAMILY_ACCOUNTS, RESULT_NAMES as M1_FAMILY_RESULTS)
-from tfm.selection_returns import (RESULT_NAME as SELECTION_RETURNS, UPDATED_FILTERS, UPDATED_RETURNS,
-                                   validate_selection_returns)
+from tfm.selection_returns import (RESULT_NAME as SELECTION_RETURNS, UPDATED_RETURNS,
+                                   validate_audited_returns, validate_selection_returns)
 from tfm.overfitting import RESULT_NAMES as OVERFITTING_RESULTS
 from tfm.overfitting_update import UPDATED_RESULTS as AUDITED_OVERFITTING_RESULTS
 
@@ -318,7 +318,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         table, summary = _read_table(root, name)
         if summary.get("status") != "passed":
             raise ValueError("Repite la celda de DSR y PBO actualizados.")
-        validate_selection_returns(table, filters=UPDATED_FILTERS)
+        validate_audited_returns(table, summary)
         return table, summary
     if name == SELECTION_RETURNS:
         table, summary = _read_table(root, name)
@@ -669,11 +669,12 @@ def save_result(root: Path, name: str, table: pd.DataFrame, report: dict) -> dic
         dependents += tuple(processed / f"{result}.{extension}" for result in (SELECTION_RETURNS, *OVERFITTING_RESULTS, *AUDITED_OVERFITTING_RESULTS)
                             for extension in ("parquet", "json"))
     if name in (*REGIME_VALIDATION_RESULTS, SCREENING_RESULTS[0], *REGIME_REFERENCE_RESULTS,
-                *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *REFERENCE_ECONOMIC_RESULTS, SELECTION_RETURNS):
+                *REGIME_COMPOUND_RESULTS, *REGIME_M2_RESULTS, *REFERENCE_ECONOMIC_RESULTS, SELECTION_RETURNS,
+                *M1_FAMILY_RESULTS, M1_FAMILY_ACCOUNTS[0]):
         dependents += tuple(processed / f"{result}.{extension}" for result in AUDITED_OVERFITTING_RESULTS
                             for extension in ("parquet", "json"))
     if name == UPDATED_RETURNS:
-        validate_selection_returns(table, filters=UPDATED_FILTERS)
+        validate_audited_returns(table, report)
         dependents = tuple(processed / f"{result}.{extension}" for result in AUDITED_OVERFITTING_RESULTS[2:]
                            for extension in ("parquet", "json"))
     if name == SELECTION_RETURNS:
