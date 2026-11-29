@@ -85,11 +85,13 @@ def test_m2_notebook_saves_comparable_results_and_keeps_reference(tmp_path, monk
 
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
-    cell, = [c for c in notebook["cells"] if c["cell_type"] == "code" and "regime-m2-120" in c["metadata"].get("tags", [])]
-    assert cell["execution_count"] is None and not cell["outputs"]
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    cells = {cell["id"]: cell for cell in json.loads(path.read_text())["cells"]}
     state = {}
-    exec(compile("".join(cell["source"]), "14:regime-m2-120", "exec"), state)
+    for cell_id in ("05-inicio", "regime-m2-120-01"):
+        cell = cells[cell_id]
+        assert cell["execution_count"] is None and not cell["outputs"]
+        exec(compile("".join(cell["source"]), path.name, "exec"), state)
     assert all(path.read_bytes() == content for path, content in existing.items())
     report = state["informe_m2_120"]
     assert report["experiment_status"] == "completed" and report["reference_attempt"] == info["attempt"]

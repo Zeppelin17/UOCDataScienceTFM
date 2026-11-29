@@ -89,7 +89,7 @@ def load_boosting_inputs(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
             or forest_report.get("versions") != report["versions"]
             or forest_report.get("model_columns") != FOREST_COLUMNS
             or forest_report.get("model_parameters") != FOREST_PARAMETERS):
-        raise ValueError("Ejecuta la sección de random forest del notebook 14 con las referencias de logística actuales.")
+        raise ValueError("Ejecuta la sección 9 del notebook 05 con las referencias de logística actuales.")
 
     shared = [*KEYS, "probability_naive", "probability_logistic", "probability_regime"]
     forest_models = {name: PROBABILITIES[name] for name in ("M0", "RF_M1", "RF_M2")}
@@ -118,7 +118,7 @@ def load_boosting_reference(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dic
     if (any(report.get(key) != linked[key] for key in attempts) or report.get("experiment_status") != "completed"
             or report.get("model_parameters") != BOOSTING_PARAMETERS or report.get("model_columns") != CANDIDATE_COLUMNS
             or not report.get("attempt")):
-        raise ValueError("Ejecuta las secciones 32–34 del notebook 14 con las referencias actuales.")
+        raise ValueError("Ejecuta la sección 11 del notebook 05 con las referencias actuales.")
     pd.testing.assert_frame_equal(predictions[reference.columns], reference, check_exact=True)
     return samples, predictions, {**linked, "boosting_attempt": report["attempt"]}
 

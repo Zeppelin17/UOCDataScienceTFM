@@ -165,7 +165,7 @@ Son las cinco relaciones que superan el cribado direccional. Otras nueve superan
 
 ### Cribado y compuestos en cada entrenamiento
 
-La sección inicial del notebook 14 aplica las reglas anteriores a los **40 entrenamientos walk-forward** y las **15 combinaciones CPCV**. En cada partición, los 32 contrastes usan las filas de entrenamiento del calendario común, incluidos sus meses en efectivo. En Newey–West los pares se agrupan por distancia de meses calendario. Un hueco en CPCV deja ausentes las contribuciones de esos meses en la autocovarianza, de modo que los meses a ambos lados del hueco conservan su distancia real.
+La sección 5 del notebook 05 aplica las reglas anteriores a los **40 entrenamientos walk-forward** y las **15 combinaciones CPCV**. En cada partición, los 32 contrastes usan las filas de entrenamiento del calendario común, incluidos sus meses en efectivo. En Newey–West los pares se agrupan por distancia de meses calendario. Un hueco en CPCV deja ausentes las contribuciones de esos meses en la autocovarianza, de modo que los meses a ambos lados del hueco conservan su distancia real.
 
 Se usa la cuenta continua del notebook 04 como respuesta, con sus supuestos fijos y sus costes. Las correlaciones y la lista de miembros se estiman con los meses de entrenamiento. Después se promedian los valores estandarizados de los miembros fijados en cada mes de entrenamiento o prueba. Se conserva un valor ausente para las familias sin miembros seleccionados. Si ninguna familia supera el cribado, M2 reutilizará las predicciones de M1 en esa partición.
 

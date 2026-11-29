@@ -22,4 +22,4 @@ En reversión, la caída más pronunciada de la puntuación en el bosque y boost
 
 El cambio de pendiente repetido da una hipótesis concreta para un EBM aditivo con las dos entradas de M1. En reversión, el retorno mensual interviene directamente en la dirección de la operación, circunstancia que deberá tenerse presente al interpretar una posible curva. El tramo más bajo de momentum 12–1 en la regla de momentum queda vacío en las cuatro fechas. Las curvas solo describen las señales activas de la muestra.
 
-Se reprodujeron 24 ajustes y se verificaron las probabilidades guardadas para 90 señales en los tres modelos, con tolerancia absoluta de 10⁻¹². El diagnóstico se ejecuta en memoria y usa las salidas de las secciones 32–34. Los historiales y las tablas guardadas se conservaron durante la comprobación.
+Se reprodujeron 24 ajustes y se verificaron las probabilidades guardadas para 90 señales en los tres modelos, con tolerancia absoluta de 10⁻¹². El diagnóstico se ejecuta en memoria y usa las salidas de boosting de la sección 11 del 05. Los historiales y las tablas guardadas se conservaron durante la comprobación.

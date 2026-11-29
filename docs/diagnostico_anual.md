@@ -1,6 +1,6 @@
 # Diagnóstico anual de logística y random forest
 
-Las secciones 26–29 del notebook 14 responden al seguimiento con el tutor del 20 de noviembre de 2026: mostrar la AUC de cada periodo e investigar qué contexto acompaña a sus resultados. Se ejecutan por separado con las salidas anteriores del 14 ya guardadas. El incremento lee y contrasta resultados; no entrena, descarga, publica tablas ni cambia configuraciones.
+El diagnóstico anual de la sección 10 del notebook 05 responde al seguimiento con el tutor del 20 de noviembre de 2026: mostrar la AUC de cada periodo e investigar qué contexto acompaña a sus resultados. Se ejecuta con las salidas de logística y random forest guardadas en las secciones 7 y 9 del 05. El incremento lee y contrasta resultados; no entrena, descarga, publica tablas ni cambia configuraciones.
 
 ## Contenido
 

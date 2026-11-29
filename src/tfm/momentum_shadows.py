@@ -40,7 +40,7 @@ def load_momentum_shadow_inputs(root: Path) -> tuple:
             or report.get("parameters") != label_report["parameters"] or report.get("versions") != versions
             or report.get("development") != [START, END] or report.get("purge_months") != PURGE_MONTHS
             or report.get("embargo_months") != EMBARGO_MONTHS or report.get("partitions") != splits.split_id.nunique()):
-        raise ValueError("Ejecuta las secciones 16–18 del notebook 14 con las entradas actuales antes del contraste.")
+        raise ValueError("Ejecuta la sección 8 del notebook 05 con las entradas actuales antes del contraste.")
     original = predictions.loc[predictions.candidate_model.eq("M1") & predictions.strategy.eq(RULE)]
     original = original.drop(columns="candidate_model").rename(columns={"probability_model": "probability_logistic"})
     baseline = metrics.loc[metrics.strategy.eq(RULE) & metrics.model.isin(["M0", "M1"])
@@ -117,7 +117,7 @@ def run_reference_momentum_shadows(root: Path, *, progress=None) -> tuple[dict, 
                 "purge_months": PURGE_MONTHS, "cpcv_embargo_months": EMBARGO_MONTHS}
     if (not report.get("attempt") or pred_report.get("attempt") != report["attempt"]
             or any(info.get(key) != value for info in (report, pred_report) for key, value in expected.items())):
-        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses del notebook 14 con las entradas vigentes.")
+        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses de la sección 4 del notebook 05 con las entradas vigentes.")
     original = predictions.loc[predictions.candidate_model.eq("M1") & predictions.strategy.eq(RULE)]
     original = original.drop(columns="candidate_model").rename(columns={"probability_model": "probability_logistic"})
     baseline = metrics.loc[metrics.strategy.eq(RULE) & metrics.model.isin(["M0", "M1"])

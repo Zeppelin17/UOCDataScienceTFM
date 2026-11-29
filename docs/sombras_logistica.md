@@ -47,7 +47,7 @@ Se exige la lista completa de desplazamientos, con ambas reglas y métricas fini
 - Los JSON acompañantes describen el calendario, los desplazamientos, el modelo, la agregación, la regla del percentil y las limitaciones.
 - `outputs/experiments/logistic_shadow_trials.jsonl`: inicio y resultado o fallo del recorrido, identificado como referencia de sombras de la variante del 05. Las 642 rotaciones se distinguen de configuraciones candidatas para la selección posterior; tampoco equivalen a ensayos independientes para DSR.
 
-Las salidas del 05 y su historial permanecen intactos. Recalcular cualquiera de las tablas del 05 retira las dos tablas del 12. Regenerar las entradas anteriores también las retira. Repetir el cribado 04 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
+Las salidas del 05 y su historial permanecen intactos. Recalcular cualquiera de las tablas logísticas de la sección 3 del 05 retira las dos tablas del 12. Regenerar las entradas anteriores también las retira. Repetir el cribado 04 las conserva. Los historiales científicos no se eliminan. El guardado sigue el patrón de tablas y JSON del proyecto; si falla la celda de publicación, se repite completa antes de utilizar sus salidas.
 
 ## Comprobaciones esenciales
 

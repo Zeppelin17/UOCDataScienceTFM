@@ -1,6 +1,6 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos 01–04 ya están consolidados. El 05 reúne por ahora los calendarios CPCV y la logística de referencia. Los cuadernos 12–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos 01–05 ya están consolidados. Los cuadernos 12–14 siguen activos mientras se reorganizan los siguientes bloques. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
 
 ## Siete preguntas, siete cuadernos
 
@@ -12,8 +12,8 @@ Los nombres 01–05 corresponden a los cuadernos disponibles. Los restantes son 
 | `02_estrategias_de_referencia.ipynb` | ¿Cómo funcionan las reglas y contra qué compararemos el filtro? Señales, contabilidad, comprar y mantener, momentum, reversión, costes, sensibilidad, veto bajista y exposición por volatilidad. | Consolidado. Explicación de señales del 01 original y simulaciones de 03–06. |
 | `03_caracteristicas_y_etiquetas.ipynb` | ¿Qué puede conocer el modelo y qué debe aprender? Fórmulas, disponibilidad, hipótesis, calentamiento, transformaciones causales, muestra común y etiquetas. | Consolidado. Integra 07–08 originales y conserva su preparación compartida por 04, 05 y 14. |
 | `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | Consolidado. Cribado del cuaderno 09 original. |
-| `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | Primer bloque consolidado. Calendarios CPCV y logística de los cuadernos originales 10 y 11. El 14 sigue activo mientras se integra su recorrido. |
-| `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | 12–13 y ampliaciones pendientes. |
+| `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | Integra los calendarios y la logística de los cuadernos originales 10 y 11, y los bloques predictivos del 14. Incluye los protocolos inicial y de 120 meses, los diagnósticos anuales y la comparación de logística, bosque, boosting y EBM. |
+| `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | 12–13 y las cuentas, sombras específicas y controles de sobreajuste que permanecen en el 14. |
 | `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado y comparación de referencias por subperiodos. | `evaluacion_final.ipynb` ensaya el procedimiento dentro del desarrollo. |
 
 El diagnóstico de Yahoo se integra como contraste de fuentes en el primer cuaderno; no se convierte en una segunda serie principal ni se empalma con Shiller. Su descarga seguirá siendo complementaria y no necesaria para entrenar el filtro.
@@ -46,7 +46,7 @@ El 07 queda separado para ejecutar la evaluación desde 1990 una vez fijados var
 
 La unidad de incremento y commit puede ser una sección de un notebook; no necesita convertirse en otro archivo.
 
-El notebook `14_referencia_walk_forward.ipynb` se amplía para comparar M1 y M2 con las mismas fechas y parámetros. M3 y las retiradas individuales se incorporan en otras secciones del mismo recorrido, conservando la identificación y los resultados de cada variante. Este contenido se integrará más adelante en el cuaderno final 05. No se abrirá un notebook 15 solo para añadir M2.
+El cuaderno 05 reúne los candidatos predictivos, sus calendarios y métricas. Los nombres de las tablas permiten que las cuentas y comprobaciones del 14 sigan leyendo los resultados publicados.
 
 Las nuevas sombras y comprobaciones se incorporarán al bloque de validación. Durante la transición, se elegirá el cuaderno existente que corresponda y se ajustará su título si hace falta; una operación nueva debe quedar correctamente identificada, aunque comparta cuaderno con otra anterior. Los experimentos extensos tendrán una sección de cálculo explícita y una lectura de sus resultados ya guardados, cuando se implemente esa organización. Consultar una tabla o un gráfico no deberá obligar a recalcular todas las sombras.
 
@@ -60,4 +60,4 @@ Los nombres de las tablas no tienen que coincidir con la nueva numeración de lo
 
 Tras verificar la equivalencia, los cuadernos absorbidos se retirarán del recorrido activo. Su versión anterior permanecerá en Git, sin mantener una segunda colección obligatoria de notebooks de archivo. La entrega tendrá siete entradas principales y el código reutilizable seguirá en `src/tfm`.
 
-Esta decisión organiza la entrega; no consolida archivos todavía, cambia cálculos, reejecuta modelos ni modifica la memoria. El protocolo científico de M0–M3 continúa en [validacion_walk_forward.md](validacion_walk_forward.md).
+La reorganización mantiene el protocolo científico de M0–M3 descrito en [validacion_walk_forward.md](validacion_walk_forward.md).

@@ -54,14 +54,15 @@ def test_boosting_notebook_validates_and_preserves_reference_predictions(tmp_pat
     monkeypatch.setattr("tfm.boosting._classifier",
         lambda: GradientBoostingClassifier(**{**BOOSTING_PARAMETERS, "n_estimators": 3}))
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
-    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    notebook = json.loads(path.read_text())
     cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"
              and "boosting" in cell.get("metadata", {}).get("tags", [])]
     assert len(cells) == 3
     namespace = {}
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:boosting", "exec"), namespace)
+        exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     for name, count in zip(RESULT_NAMES, (len(linear), 574, 160, 410), strict=True):
         saved, report = read_result(tmp_path, name)
         assert len(saved) == count and report["forest_attempt"] == "forest"

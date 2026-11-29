@@ -1,4 +1,4 @@
-"""Orden cronológico, métricas con años vacíos y recorrido del notebook 14."""
+"""Orden cronológico, métricas con años vacíos y recorrido del notebook 05."""
 
 import json
 from pathlib import Path
@@ -207,18 +207,15 @@ def test_notebook_without_cpcv_inputs_and_result_dependencies(tmp_path, monkeypa
     monkeypatch.setattr("tfm.walk_forward.load_walk_forward_regime_reference", inspect_regime_reference)
     monkeypatch.setattr("tfm.walk_forward_ablation.load_walk_forward_regime_reference", inspect_regime_reference)
     namespace = {}
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
-    separate = {"cpcv", "economics", "forest", "annual-diagnostic", "boosting", "m1-profiles", "ebm",
-                "forest-economics", "momentum-shadows", "economic-validation", "selection-returns", "overfitting",
-                "momentum-capital-gap", "reference-120", "regime-compounds-120", "regime-m2-120", "economics-120",
-                "overfitting-audit", "overfitting-updated", "paired-sharpe-120",
-                "momentum-shadows-120", "momentum-exposure", "development-delivery"}
-    for cell in notebook["cells"]:
-        if separate & set(cell.get("metadata", {}).get("tags", [])):
-            continue  # Las ampliaciones tienen sus propios recorridos de prueba.
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    cells = json.loads(path.read_text())["cells"]
+    start = next(i for i, cell in enumerate(cells) if cell["id"] == "05-walkforward-original")
+    stop = next(i for i, cell in enumerate(cells) if cell["id"] == "05-cpcv-original")
+    feature_blocks = [cell for cell in cells if "feature-blocks" in cell["metadata"].get("tags", [])]
+    for cell in [*cells[start:stop], *feature_blocks]:
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
-            exec(compile("".join(cell["source"]), "14_referencia_walk_forward.ipynb", "exec"), namespace)
+            exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     plt.close("all")
     assert previous.read_bytes() == b"previous experiment, must not be read or overwritten"
     assert not (processed / "validation_splits.parquet").exists()
@@ -275,14 +272,14 @@ def test_notebook_without_cpcv_inputs_and_result_dependencies(tmp_path, monkeypa
     correct = report_path.read_bytes()
     incompatible = json.loads(correct); incompatible["model_columns"] = M2_COLUMNS
     report_path.write_text(json.dumps(incompatible))
-    with pytest.raises(ValueError, match="parte M0/M1"):
+    with pytest.raises(ValueError, match="bloque M0/M1 de la sección 7"):
         run_walk_forward_regime(tmp_path)
     report_path.write_bytes(correct)
     regime_path = processed / "walk_forward_regime_metrics.json"
     correct_regime = regime_path.read_bytes()
     incompatible = json.loads(correct_regime); incompatible["reference_attempt"] = "old reference"
     regime_path.write_text(json.dumps(incompatible))
-    with pytest.raises(ValueError, match="parte M2"):
+    with pytest.raises(ValueError, match="bloque M2 de la sección 7"):
         run_walk_forward_interaction(tmp_path)
     regime_path.write_bytes(correct_regime)
     def failed(*args, **kwargs):raise RuntimeError("Fallo cronológico simulado")

@@ -56,11 +56,13 @@ def test_notebook_selects_with_training_only_and_preserves_references(tmp_path, 
 
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
-    cell, = [c for c in notebook["cells"] if c["cell_type"] == "code" and "regime-compounds-120" in c["metadata"].get("tags", [])]
-    assert cell["execution_count"] is None and not cell["outputs"]
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    cells = {cell["id"]: cell for cell in json.loads(path.read_text())["cells"]}
     namespace = {}
-    exec(compile("".join(cell["source"]), "14:regime-compounds-120", "exec"), namespace)
+    for cell_id in ("05-inicio", "regime-compounds-120-01"):
+        cell = cells[cell_id]
+        assert cell["execution_count"] is None and not cell["outputs"]
+        exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     tables = namespace["tablas_compuestos"]
     assert len(tables[RESULT_NAMES[0]]) == 55 * 32
     assert len(tables[RESULT_NAMES[1]]) == 55 * 8 * len(RULES)

@@ -38,5 +38,5 @@ def test_republishing_boosting_invalidates_ebm_tables(tmp_path):
     save_result(tmp_path, BOOSTING_RESULTS[0], table, {})
     pd.testing.assert_frame_equal(read_result(tmp_path, BOOSTING_RESULTS[0])[0], table)
     for name in RESULT_NAMES:
-        with pytest.raises(ValueError, match="secciones 37–39"):
+        with pytest.raises(ValueError, match="sección 13 del notebook 05"):
             read_result(tmp_path, name)

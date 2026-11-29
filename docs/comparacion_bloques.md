@@ -1,6 +1,6 @@
 # Comparación incremental de características
 
-Este diseño se fija tras revisar el notebook 14 y antes de calcular las métricas de las nuevas listas. Empieza con logística L2, `C=1`, y conserva la muestra común, la preparación causal y los cuarenta años de prueba cronológica de 1950 a 1989. Para cada prueba se amplía el entrenamiento hasta noviembre del año anterior y se mantiene la separación de diciembre. Se reutilizan las predicciones publicadas de M1. Cada lista se ajusta por separado para momentum y reversión.
+Este diseño se fija tras revisar los modelos originales y antes de calcular las métricas de las nuevas listas. Empieza con logística L2, `C=1`, y conserva la muestra común, la preparación causal y los cuarenta años de prueba cronológica de 1950 a 1989. Para cada prueba se amplía el entrenamiento hasta noviembre del año anterior y se mantiene la separación de diciembre. Se reutilizan las predicciones publicadas de M1. Cada lista se ajusta por separado para momentum y reversión.
 
 ## Orden de incorporación
 
@@ -24,7 +24,7 @@ Los grupos correlacionados sirven para interpretar solapamientos en los escalone
 
 Cada salto muestra la diferencia de AUC, la mejora de log-loss y el recuento de años ganados, perdidos, empatados o sin AUC. Se considera respaldo predictivo para estudiar un bloque si mejoran ambas métricas reunidas y el AUC mejora en al menos 21 de los 40 años. Los resultados son exploratorios en desarrollo y la decisión de conservar variables requiere las comprobaciones posteriores previstas. El tramo desde 1990 permanece reservado.
 
-El bloque del notebook 14 se ejecuta con las salidas de 01/03 y la referencia M0/M1 ya preparadas. Las tablas se generan en memoria. Cada lista nueva se registra en `outputs/experiments/walk_forward_block_trials.jsonl` como una configuración por regla, con las mismas fechas y parámetros del M1 publicado. Los años son repeticiones de cada diseño en ventanas distintas.
+La comparación por bloques de la sección 10 del 05 se ejecuta con las salidas de 01/03 y la referencia M0/M1 ya preparadas. Las tablas se generan en memoria. Cada lista nueva se registra en `outputs/experiments/walk_forward_block_trials.jsonl` como una configuración por regla, con las mismas fechas y parámetros del M1 publicado. Los años son repeticiones de cada diseño en ventanas distintas.
 
 ## Resultados del recorrido
 

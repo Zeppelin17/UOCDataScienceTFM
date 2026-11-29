@@ -183,7 +183,7 @@ def run_reference_economics(root: Path) -> tuple[dict, dict]:
             or reference.get("model_columns") != SIGNAL_COLUMNS or reference.get("model_parameters") != MODEL_PARAMETERS
             or reference.get("target") != "label" or reference.get("experiment_status") != "completed"
             or not reference.get("attempt")):
-        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses del notebook 14 con las etiquetas actuales.")
+        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses de la sección 4 del notebook 05 con las etiquetas actuales.")
     signals, _ = read_result(root, "shiller_signals")
     components, _ = read_result(root, "monthly_return_components")
     signals = signals.loc[signals.target_period.between(*TEST_INTERVAL)].reset_index(drop=True)
@@ -219,7 +219,7 @@ def load_economic_inputs(root: Path) -> tuple:
             or report.get("baseline_attempt") != original["reference_attempt"]
             or report.get("experiment_status") != "completed" or not report.get("attempt")
             or any(info.get("attempt") != report["attempt"] for _, info in stored.values())):
-        raise ValueError("Ejecuta la parte M3 del notebook 14 con las referencias actuales antes de simular.")
+        raise ValueError("Ejecuta el bloque M3 de la sección 7 del notebook 05 con las referencias actuales antes de simular.")
     predictions = stored["walk_forward_interaction_predictions"][0]
     try:
         baseline = reference["walk_forward_regime_predictions"]
@@ -227,7 +227,7 @@ def load_economic_inputs(root: Path) -> tuple:
         pd.testing.assert_frame_equal(summarize_walk_forward_predictions(predictions,
             models={"M3": "probability_interaction"}), stored["walk_forward_interaction_metrics"][0], check_exact=True)
     except (AssertionError, KeyError) as exc:
-        raise ValueError("M3 no coincide con las referencias actuales; repite su sección del notebook 14.") from exc
+        raise ValueError("M3 no coincide con las referencias actuales; repite el bloque M3 de la sección 7 del notebook 05.") from exc
     signals, _ = read_result(root, "shiller_signals")
     components, _ = read_result(root, "monthly_return_components")
     start, end = f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12"

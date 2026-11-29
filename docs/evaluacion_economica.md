@@ -12,7 +12,7 @@ El 50 % es una convención de clasificación sencilla. Predice la frecuencia de 
 
 ## Muestra y cuentas
 
-Se requieren 01/03 y los resultados walk-forward de M0/M1, M2 y M3 del notebook 14. No se usan medias CPCV, sombras ni retiradas individuales. Se comprueban la referencia y los intentos de origen, los parámetros y la correspondencia entre las probabilidades publicadas. Se exige una predicción cronológica por señal activa y regla, con su mes objetivo y año de prueba, en enero de 1950–diciembre de 1989.
+Se requieren 01/03 y los resultados walk-forward de M0–M3 de la sección 7 del notebook 05. No se usan medias CPCV, sombras ni retiradas individuales. Se comprueban la referencia y los intentos de origen, los parámetros y la correspondencia entre las probabilidades publicadas. Se exige una predicción cronológica por señal activa y regla, con su mes objetivo y año de prueba, en enero de 1950–diciembre de 1989.
 
 Todas las cuentas comienzan en efectivo con el mismo capital inicial en enero de 1950 y liquidan al finalizar diciembre de 1989. Se conservan los 480 meses completos, incluidos meses sin señal o rechazados; los años de reentrenamiento no reinician el capital ni fuerzan liquidación. No se recorta una curva iniciada en 1927 ni se capitalizan los retornos aislados del etiquetado.
 

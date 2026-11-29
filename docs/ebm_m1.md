@@ -1,6 +1,6 @@
 # EBM aditivo con las dos entradas de M1
 
-El diagnóstico del notebook 14 encontró un cambio repetido de pendiente en el retorno del último mes. Probamos si un modelo con una curva por entrada reproduce ese patrón y si mejora la predicción. Se ajusta un `ExplainableBoostingClassifier` por regla y año, con las mismas dos entradas y señales que `L2_M1`, `RF_M1` y `GB_M1`. El modelo suma un intercepto y las dos aportaciones para obtener la puntuación que la sigmoide convierte en probabilidad de superar al efectivo. [InterpretML](https://interpret.ml/docs/ebm.html)
+El diagnóstico de la sección 12 del notebook 05 muestra un cambio repetido de pendiente en el retorno del último mes. Probamos si un modelo con una curva por entrada reproduce ese patrón y si mejora la predicción. Se ajusta un `ExplainableBoostingClassifier` por regla y año, con las mismas dos entradas y señales que `L2_M1`, `RF_M1` y `GB_M1`. El modelo suma un intercepto y las dos aportaciones para obtener la puntuación que la sigmoide convierte en probabilidad de superar al efectivo. [InterpretML](https://interpret.ml/docs/ebm.html)
 
 ## Configuración fijada antes de evaluar
 

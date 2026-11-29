@@ -136,7 +136,8 @@ def test_notebook_persistence_trial_history_and_invalidation(tmp_path, monkeypat
     start = next(i for i, cell in enumerate(cells) if cell["id"] == "05-calendario-inicial")
     setup = next(cell for cell in cells if cell["id"] == "05-inicio")
     namespace = {}
-    for cell in [setup, *cells[start:]]:
+    stop = next(i for i, cell in enumerate(cells) if cell["id"] == "reference-120-00")
+    for cell in [setup, *cells[start:stop]]:
         if cell["cell_type"] == "code":
             assert cell["execution_count"] is None and not cell["outputs"]
             exec(compile("".join(cell["source"]), path_notebook.name, "exec"), namespace)

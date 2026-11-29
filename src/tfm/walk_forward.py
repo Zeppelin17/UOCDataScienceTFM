@@ -1,6 +1,6 @@
 """Comparación cronológica de desarrollo, con listas fijas de características.
 
-Protocolo: docs/validacion_walk_forward.md. Modelos M0/M1/M2/M3 del notebook 14.
+Protocolo: docs/validacion_walk_forward.md. Modelos M0/M1/M2/M3 de la sección 7 del notebook 05.
 No usa predicciones CPCV ni datos desde 1990.
 """
 
@@ -276,7 +276,7 @@ def load_walk_forward_reference(root: Path, samples: pd.DataFrame,
             or report.get("window") != "expanding" or report.get("purge_months") != PURGE_MONTHS
             or report.get("experiment_status") != "completed" or not report.get("attempt")
             or any(info.get("attempt") != report["attempt"] for _, info in stored.values())):
-        raise ValueError("Ejecuta primero la parte M0/M1 del notebook 14 con las entradas y el entorno actuales.")
+        raise ValueError("Ejecuta primero el bloque M0/M1 de la sección 7 del notebook 05 con las entradas y el entorno actuales.")
     tables = {name: table for name, (table, _) in stored.items()}
     try:
         coverage = summarize_walk_forward(samples, tables["walk_forward_splits"])
@@ -290,7 +290,7 @@ def load_walk_forward_reference(root: Path, samples: pd.DataFrame,
         pd.testing.assert_frame_equal(summarize_walk_forward_predictions(predictions),
                                       tables["walk_forward_metrics"], check_exact=True)
     except (AssertionError, KeyError) as exc:
-        raise ValueError("La referencia no corresponde a los ejemplos actuales; repite la parte M0/M1 del notebook 14.") from exc
+        raise ValueError("La referencia no corresponde a los ejemplos actuales; repite el bloque M0/M1 de la sección 7 del notebook 05.") from exc
     return tables, report
 
 
@@ -464,7 +464,7 @@ def load_walk_forward_regime_reference(root: Path, samples: pd.DataFrame,
             or report.get("reference_attempt") != original["attempt"] or report.get("reference_variant") != VARIANT
             or report.get("experiment_status") != "completed" or not report.get("attempt")
             or any(info.get("attempt") != report["attempt"] for _, info in stored.values())):
-        raise ValueError("Ejecuta primero la parte M2 del notebook 14 con la referencia M0/M1 actual.")
+        raise ValueError("Ejecuta primero el bloque M2 de la sección 7 del notebook 05 con la referencia M0/M1 actual.")
     tables = {name: table for name, (table, _) in stored.items()}
     try:
         predictions = tables["walk_forward_regime_predictions"]
@@ -475,7 +475,7 @@ def load_walk_forward_regime_reference(root: Path, samples: pd.DataFrame,
         pd.testing.assert_frame_equal(compare_walk_forward_regime(baseline["walk_forward_metrics"], metrics),
                                       tables["walk_forward_regime_comparison"], check_exact=True)
     except (AssertionError, KeyError) as exc:
-        raise ValueError("M2 no coincide con la referencia actual; repite su parte del notebook 14.") from exc
+        raise ValueError("M2 no coincide con la referencia actual; repite el bloque M2 de la sección 7 del notebook 05.") from exc
     return tables, report
 
 

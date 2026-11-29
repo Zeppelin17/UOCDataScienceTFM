@@ -1,4 +1,4 @@
-"""Emparejamiento CPCV, resumen común y sección independiente del notebook 14."""
+"""Emparejamiento CPCV, resumen común y secciones independientes del notebook 05."""
 
 import json
 from pathlib import Path
@@ -38,11 +38,14 @@ def test_updated_reference_notebook_keeps_one_attempt_and_guarded_inputs(tmp_pat
 
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     monkeypatch.setattr("IPython.display.display", lambda *_: None)
-    notebook = json.loads((Path(__file__).parents[1] / "notebooks/14_referencia_walk_forward.ipynb").read_text())
-    cell, = [c for c in notebook["cells"] if c["cell_type"] == "code" and "reference-120" in c["metadata"].get("tags", [])]
-    assert cell["execution_count"] is None and not cell["outputs"]
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    cells = json.loads(path.read_text())["cells"]
+    setup, = [cell for cell in cells if cell["id"] == "05-inicio"]
+    reference, = [cell for cell in cells if cell["id"] == "reference-120-01"]
     namespace = {}
-    exec(compile("".join(cell["source"]), "14:reference-120", "exec"), namespace)
+    for cell in (setup, reference):
+        assert cell["execution_count"] is None and not cell["outputs"]
+        exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     tables = namespace["tablas_120"]
     attempt = namespace["informe_120"]
     assert attempt["experiment_status"] == "completed" and attempt["min_history"] == 120
@@ -120,12 +123,13 @@ def test_cpcv_notebook_section_without_walk_forward_inputs_and_dependencies(tmp_
     previous.write_bytes(b"not an input of the CPCV branch")
     monkeypatch.setattr("tfm.data.project_root", lambda: tmp_path)
     namespace = {}
-    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    notebook = json.loads(path.read_text())
     code_cells = [c for c in notebook["cells"] if c["cell_type"] == "code" and "cpcv" in c.get("metadata", {}).get("tags", [])]
     assert code_cells
     for cell in code_cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:cpcv", "exec"), namespace)
+        exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     plt.close("all")
     assert previous.read_bytes() == b"not an input of the CPCV branch"
     assert not (processed/"logistic_predictions.parquet").exists()

@@ -342,7 +342,7 @@ def read_result(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
             try:
                 pd.testing.assert_frame_equal(table, build_walk_forward_splits(), check_exact=True)
             except AssertionError as exc:
-                raise ValueError("Las particiones no corresponden al diseño; ejecuta el notebook 14.") from exc
+                raise ValueError("Las particiones no corresponden al diseño; ejecuta la sección 7 del notebook 05.") from exc
         return table, summary
     if name == "labelled_signals":
         table, summary = _read_table(root, name)
@@ -572,19 +572,19 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in FOREST_ECONOMIC_RESULTS:
             raise ValueError("Falta la cuenta del bosque; ejecuta las secciones 40–41 del notebook 14.") from exc
         if name in EBM_RESULTS:
-            raise ValueError("Falta EBM; ejecuta las secciones 37–39 del notebook 14.") from exc
+            raise ValueError("Falta EBM; ejecuta la sección 13 del notebook 05.") from exc
         if name in BOOSTING_RESULTS:
-            raise ValueError("Falta gradient boosting; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Falta gradient boosting; ejecuta la sección 11 del notebook 05.") from exc
         if name in FOREST_RESULTS:
-            raise ValueError("Falta random forest; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Falta random forest; ejecuta la sección 9 del notebook 05.") from exc
         if name in REFERENCE_ECONOMIC_RESULTS:
             raise ValueError("Faltan las cuentas de M1 con 120 meses; ejecuta su sección del notebook 14.") from exc
         if name in ECONOMIC_RESULTS:
             raise ValueError("Falta la evaluación económica; ejecuta su sección del notebook 14.") from exc
         if name in CPCV_REGIME_RESULTS:
-            raise ValueError("Faltan comparaciones CPCV; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Faltan comparaciones CPCV; ejecuta la sección 8 del notebook 05.") from exc
         if name in (*WALK_FORWARD_RESULTS, *WALK_FORWARD_REGIME_RESULTS, *WALK_FORWARD_INTERACTION_RESULTS, *WALK_FORWARD_ABLATION_RESULTS):
-            raise ValueError("Faltan resultados cronológicos; ejecuta el notebook 14.") from exc
+            raise ValueError("Faltan resultados cronológicos; ejecuta el bloque correspondiente de la sección 7 del notebook 05.") from exc
         if name in MDA_RESULTS:
             raise ValueError("Faltan resultados de selección de grupos; ejecuta el notebook 13.") from exc
         if name in LOGISTIC_RESULTS:
@@ -594,11 +594,11 @@ def _read_table(root: Path, name: str) -> tuple[pd.DataFrame, dict]:
         if name in REGIME_VALIDATION_RESULTS:
             raise ValueError("Faltan las particiones CPCV con 120 meses; ejecuta la sección 1 del notebook 05.") from exc
         if name in REGIME_REFERENCE_RESULTS:
-            raise ValueError("Falta la referencia M0/M1 con 120 meses; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Falta la referencia M0/M1 con 120 meses; ejecuta la sección 4 del notebook 05.") from exc
         if name in REGIME_COMPOUND_RESULTS:
-            raise ValueError("Faltan los compuestos de régimen; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Faltan los compuestos de régimen; ejecuta la sección 5 del notebook 05.") from exc
         if name in REGIME_M2_RESULTS:
-            raise ValueError("Falta M2 con compuestos; ejecuta su sección del notebook 14.") from exc
+            raise ValueError("Falta M2 con compuestos; ejecuta la sección 6 del notebook 05.") from exc
         if name in SCREENING_RESULTS:
             raise ValueError("Falta el cribado con 120 meses; ejecuta el notebook 04.") from exc
         if name == "labelled_signals":

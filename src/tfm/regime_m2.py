@@ -34,7 +34,7 @@ def fit_m2_partitions(samples: pd.DataFrame, calendar: pd.DataFrame, compounds: 
         compounds[[*KEYS, "role", *REGIME_FAMILIES]], on=[*KEYS, "role"], how="left",
         indicator=True, validate="one_to_one")
     if not rows._merge.eq("both").all():
-        raise ValueError("Faltan compuestos para el calendario de M2; repite su preparación en el notebook 14.")
+        raise ValueError("Faltan compuestos para el calendario de M2; repite la sección 5 del notebook 05.")
     expected = rows.loc[rows.role.eq("validation"), [*KEYS, "label"]].sort_values(KEYS).reset_index(drop=True)
     reference = reference.sort_values(KEYS).reset_index(drop=True)
     try:
@@ -89,7 +89,7 @@ def run_regime_m2(root: Path) -> tuple[dict[str, pd.DataFrame], dict]:
                    or info.get("model_parameters") != MODEL_PARAMETERS or info.get("min_history") != REGIME_MIN_HISTORY
                    or info.get("parameters") != labels["parameters"] or info.get("versions") != versions
                    for info in (walk_info, cpcv_info))):
-        raise ValueError("Ejecuta la referencia M0/M1 con 120 meses del notebook 14 para los dos recorridos.")
+        raise ValueError("Ejecuta la sección 4 del notebook 05 para preparar M0/M1 con 120 meses en los dos recorridos.")
     if (compound_info.get("parameters") != labels["parameters"] or compound_info.get("min_history") != REGIME_MIN_HISTORY
             or compound_info.get("families") != {name: list(columns) for name, columns in REGIME_FAMILIES.items()}):
         raise ValueError("Los compuestos deben corresponder al protocolo de 120 meses y a los costes actuales.")

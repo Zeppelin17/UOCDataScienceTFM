@@ -50,7 +50,7 @@ Los resultados se interpretarán junto al walk-forward, conservando los resultad
 
 ## Salidas e historial
 
-`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 16–18 del notebook 14 puede ejecutarse en un kernel nuevo con las tablas del 03 y el calendario inicial del 05 guardados; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
+`src/tfm/cpcv_regime.py` implementa el recorrido. La sección 8 del notebook 05 puede ejecutarse en un kernel nuevo con las tablas del 03 y el calendario inicial del 05 guardados; no necesita ejecutar sus secciones walk-forward. El código de los modelos anteriores no se modifica y sus resultados no se sobrescriben.
 
 Se publican cinco tablas con JSON:
 
@@ -68,7 +68,7 @@ Cada candidato se registra antes de ajustarlo en `outputs/experiments/cpcv_regim
 
 Si falla un candidato, se detiene el recorrido, se conserva el fallo y no se devuelve una familia parcial para publicar. Las tablas y JSON mantienen el patrón del proyecto: si falla la celda de publicación, se repite completa. El historial no se elimina al regenerar datos.
 
-Preparar nuevamente 01/03 o guardar cualquiera de las tablas del calendario inicial del 05 retira las cinco salidas CPCV. Repetir 04, publicar resultados del 05, 12 y 13 o los de walk-forward las conserva: no son entradas de este cálculo. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
+Preparar nuevamente 01/03 o guardar cualquiera de las tablas del calendario inicial del 05 retira las cinco salidas CPCV. Republicar el cribado del 04, los candidatos walk-forward, sus cuentas o los resultados de 12 y 13 conserva estas cinco tablas. Publicar las cinco salidas nuevas tampoco elimina esas referencias. No se añaden dependencias, CLI, configuraciones de entrada, CSV o modelos serializados.
 
 ## Comprobaciones esenciales
 
@@ -78,7 +78,7 @@ Las referencias metodológicas siguen siendo las de la guía y López de Prado (
 
 ## Resultado de la ejecución local
 
-Se ha ejecutado la sección 16–18 con los datos preparados, sin descargar fuentes ni recalcular walk-forward. Los 180 ajustes convergen y todas las comparaciones disponen de las quince particiones. Las cinco tablas tienen las filas previstas arriba.
+Se ejecutó este bloque con los datos preparados, sin descargar fuentes ni recalcular walk-forward. Los 180 ajustes convergen y todas las comparaciones disponen de las quince particiones. Las cinco tablas tienen las filas previstas arriba.
 
 Resumen principal de las medias CPCV sobre todo el desarrollo utilizable:
 

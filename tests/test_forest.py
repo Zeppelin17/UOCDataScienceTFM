@@ -81,12 +81,13 @@ def test_forest_notebook_section_matching_history_and_invalidation(tmp_path, mon
     reference = processed/"walk_forward_metrics.parquet"
     reference.write_bytes(b"existing linear result")
     namespace = {}
-    notebook = json.loads((Path(__file__).parents[1]/"notebooks/14_referencia_walk_forward.ipynb").read_text())
+    path = Path(__file__).parents[1] / "notebooks/05_modelado_y_validacion_temporal.ipynb"
+    notebook = json.loads(path.read_text())
     cells = [c for c in notebook["cells"] if c["cell_type"] == "code" and "forest" in c.get("metadata", {}).get("tags", [])]
     assert len(cells) == 3
     for cell in cells:
         assert cell["execution_count"] is None and not cell["outputs"]
-        exec(compile("".join(cell["source"]), "14:forest", "exec"), namespace)
+        exec(compile("".join(cell["source"]), path.name, "exec"), namespace)
     plt.close("all")
     assert reference.read_bytes() == b"existing linear result"
     expected_rows = (len(inputs[1]), 328, 240, 410)

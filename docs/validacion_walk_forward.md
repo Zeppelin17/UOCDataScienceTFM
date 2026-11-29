@@ -2,7 +2,7 @@
 
 La [referencia con 120 meses](#referencia-m0m1-con-120-meses) establece la base del protocolo del 28 de noviembre. El recorrido que se documenta a continuación corresponde al protocolo anterior.
 
-Diseño fijado el 15 de noviembre de 2026, tras revisar la guía de esa fecha y conocer los experimentos CPCV de los notebooks 05, 12 y 13. No es un prerregistro anterior a toda exploración. El notebook 14 implementa las referencias M0/M1, su comparación con M2 y la interacción prevista de M3. Esta ampliación se fija después de conocer M0/M1 y antes de calcular M2 con los datos reales. No acepta regímenes ni utiliza datos desde 1990.
+Diseño fijado el 15 de noviembre de 2026, tras revisar la guía de esa fecha y conocer los experimentos CPCV de los notebooks 05, 12 y 13. No es un prerregistro anterior a toda exploración. La sección 7 del notebook 05 contiene las referencias M0/M1, su comparación con M2 y la interacción prevista de M3. Esta ampliación se fija después de conocer M0/M1 y antes de calcular M2 con los datos reales. No acepta regímenes ni utiliza datos desde 1990.
 
 ## Motivo y escalera prevista
 
@@ -21,7 +21,7 @@ Las tres variables directas del núcleo ya existen en la tabla 07. Las diez cand
 
 Se implementan tres retiradas individuales de M2: sin volatilidad, sin retorno de 24 meses y sin drawdown. La comparación principal será M2 frente a M1, para el conjunto; cada retirada estudiará el aporte adicional de una variable condicionado a las otras. La falta de mejora individual puede reflejar redundancia y no demuestra que la variable carezca de información. Son listas fijas; en esta comparación no se elegirá una lista usando los resultados de sus bloques de prueba. La posterior selección Clustered MDA constituirá otra variante, aprendida dentro del entrenamiento y evaluada por separado.
 
-## Calendario del notebook 14
+## Calendario walk-forward original
 
 - Desarrollo conservado: enero de 1927–diciembre de 1989, con el calentamiento causal existente.
 - Prueba cronológica: enero de 1950–diciembre de 1989; cuarenta bloques anuales.
@@ -34,7 +34,7 @@ Se implementan tres retiradas individuales de M2: sin volatilidad, sin retorno d
 
 Cada mes del desarrollo tiene un papel en cada partición: `train`, `purge`, `validation` o `future`. Solo después se filtra por `sample_usable`. Esta marca conserva la disponibilidad de las diez características y el mismo calentamiento de los experimentos anteriores, aunque M1 solo utilice dos columnas. Así se fija una muestra común para futuras comparaciones sin ampliar cada variante con los meses que más le convengan.
 
-No se exige ejecutar 04, 05, 12 y 13. El 14 reconstruye los ejemplos de 03 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 05: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
+Este bloque se ejecuta por separado con las tablas del 03. La sección 7 del 05 reconstruye los ejemplos del 03 mediante la preparación ya validada. La logística reutiliza los parámetros y los helpers del 05: L2, C=1, intercepto, `lbfgs`, sin ponderación de clases ni calibración adicional. Se ajustan hasta ochenta logísticas de M1 y ochenta de M2, una por año y regla para cada variante. El optimizador es determinista para estas opciones; no se añade una semilla que no emplea.
 
 ## Probabilidades, métricas y disponibilidad
 
@@ -58,9 +58,9 @@ Solo se construirán mapas SHAP de regímenes aceptados, usando observaciones de
 
 ## Archivos e integración
 
-La [estructura de entrega](estructura_notebooks.md) integrará este recorrido en el cuaderno final de modelado. M2 y M3 amplían el notebook 14 por secciones, sin crear un cuaderno por cada modelo. Este cambio de organización no modifica el protocolo científico.
+La [estructura de entrega](estructura_notebooks.md) reúne este recorrido en la sección 7 del 05. El orden sigue M0/M1, M2, M3 y las retiradas individuales.
 
-`src/tfm/walk_forward.py` mantiene el calendario, los recuentos, los ajustes y las métricas. Reutiliza `fit_partition` y `prepare_validation_samples`, sin modificar su comportamiento. El notebook `14_referencia_walk_forward.ipynb` explica cada bloque y publica cinco tablas con JSON descriptivos:
+`src/tfm/walk_forward.py` mantiene el calendario, los recuentos, los ajustes y las métricas. Reutiliza `fit_partition` y `prepare_validation_samples`, sin modificar su comportamiento. El notebook `05_modelado_y_validacion_temporal.ipynb` explica cada bloque y publica cinco tablas con JSON descriptivos:
 
 | Tabla | Contenido |
 |---|---|
@@ -72,7 +72,7 @@ La [estructura de entrega](estructura_notebooks.md) integrará este recorrido en
 
 Antes de ajustar se registra el intento en `outputs/experiments/walk_forward_trials.jsonl`, con listas de columnas, parámetros, calendario y guía. Se conserva terminación, métricas o fallo. M1 cuenta como una configuración por regla, no como cuarenta; M0 es su referencia. Una repetición idéntica es otro intento de la misma variante. Los historiales anteriores no se modifican.
 
-Recalcular entradas de 01 o 03 retira estas cinco tablas; recalcular 04, 05, 12 y 13 las conserva. El 14 no sustituye sus resultados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
+Recalcular entradas de 01 o 03 retira estas cinco tablas; recalcular el 04, los calendarios del 05 o los cuadernos 12 y 13 las conserva. El walk-forward original publica resultados separados. Las publicaciones siguen el patrón de tabla y JSON: si falla su celda, debe repetirse completa. No se añaden dependencias, CLI, configuraciones o CSV. La memoria se actualizará por separado y manualmente.
 
 ## Ampliación M2: comparación directa del bloque de régimen
 
@@ -93,7 +93,7 @@ Se guardan cuatro tablas adicionales con JSON:
 | `walk_forward_regime_coefficients` | Intercepto y cinco coeficientes de cada año y regla, con estado del ajuste. |
 | `walk_forward_regime_comparison` | Diferencias M2–M1 de AUC y M1–M2 de log-loss, con disponibilidad y mejora anual. |
 
-Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; repetir 04, 05, 12 y 13 no las invalida. El historial permanece.
+Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; el 04, los calendarios del 05 y los cuadernos 12 y 13 las conservan. El historial permanece.
 
 El estado de M2 es `pending_matched_cpcv_regime_shadows_and_economic_evaluation`. La robustez CPCV equivalente, las sombras específicas, selección interna, interpretación y utilidad económica siguen pendientes. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
 
@@ -113,13 +113,13 @@ Se ajustan únicamente ochenta modelos de M3 con los mismos años, etiquetas, ex
 
 Se guardan cuatro tablas: `walk_forward_interaction_predictions` (probabilidades M0–M3 emparejadas), `walk_forward_interaction_metrics` (82 filas de M3), `walk_forward_interaction_coefficients` (560 filas: intercepto y seis columnas por año/regla) y `walk_forward_interaction_comparison` (164 filas: cada año y total para M3 frente a M1 y frente a M2). `reference_model` identifica la comparación; las columnas de referencia se llaman `auc_reference` y `log_loss_reference`.
 
-La comparación M3–M2 estudia añadir la interacción; M3–M1 estudia el bloque de régimen completo. Ambas usan el mismo candidato entrenado y no cuentan como dos configuraciones. El historial registra una nueva variante por regla, su fórmula, convención de escala e intentos de referencia. Republicar M0/M1 retira M2 y M3; republicar M2 retira M3. El resto de entradas anteriores sigue invalidando las tres familias y 04, 05, 12 y 13 las conserva.
+La comparación M3–M2 estudia añadir la interacción; M3–M1 estudia el bloque de régimen completo. Ambas usan el mismo candidato entrenado y no cuentan como dos configuraciones. El historial registra una nueva variante por regla, su fórmula, convención de escala e intentos de referencia. Republicar M0/M1 retira M2 y M3; republicar M2 retira M3. El resto de entradas anteriores sigue invalidando las tres familias y el 04, los calendarios del 05 y los cuadernos 12 y 13 las conservan.
 
 Se mantienen cuarenta años previstos por regla y comparación, con veintiuno favorables como mayoría estricta. El estado es `pending_matched_cpcv_interaction_shadows_and_economic_evaluation`. Las retiradas individuales se desarrollan en el apartado siguiente. Sombras específicas, robustez CPCV, selección interna, SHAP y evaluación económica siguen pendientes. No se cambia la fórmula ni el criterio de estabilidad después de ver M3 y una mejora predictiva no basta para aceptar el régimen.
 
 ## Retiradas individuales de M2
 
-La última parte del notebook 14 implementa las tres retiradas ya previstas: sin volatilidad, sin retorno de 24 meses y sin drawdown. Cada candidato conserva las otras cuatro columnas de M2. No se retiran dos variables a la vez ni se incluye la interacción de M3. El módulo `src/tfm/walk_forward_ablation.py` reutiliza el calendario, los ajustes y las métricas de walk-forward; no introduce otro modelo, fuente o configuración de entrada.
+La última parte de la sección 7 del 05 implementa las tres retiradas ya previstas: sin volatilidad, sin retorno de 24 meses y sin drawdown. Cada candidato conserva las otras cuatro columnas de M2. No se retiran dos variables a la vez ni se incluye la interacción de M3. El módulo `src/tfm/walk_forward_ablation.py` reutiliza el calendario, los ajustes y las métricas de walk-forward; no introduce otro modelo, fuente o configuración de entrada.
 
 Se leen y contrastan las referencias M0/M1/M2 publicadas. Cada retirada se ajusta de nuevo en cada año y regla con los mismos ejemplos, etiquetas, purga y parámetros. Son 240 ajustes adicionales. Esto difiere de Clustered MDA: se elimina la columna y se reentrena, en vez de permutar sus valores manteniendo el modelo fijo. La aportación es condicional a los predictores restantes y a esta logística; la redundancia puede explicar que una variable resulte prescindible sin carecer de información. No es una atribución causal.
 
@@ -210,7 +210,7 @@ Se reconstruyeron las probabilidades con sus coeficientes, con diferencia exacta
 
 ## Robustez CPCV equivalente
 
-La sección 16–18 del notebook 14 añade las comparaciones CPCV de los seis candidatos fijados. Su [protocolo específico](cpcv_regimen.md) conserva las quince particiones del calendario inicial del 05, la muestra común y los mismos parámetros. El resumen principal cubre todo el desarrollo utilizable; el adicional usa las mismas medias de probabilidad en 1950–1989 para alinear meses con walk-forward, sin nuevos ajustes. La comparación no es evidencia independiente ni acepta automáticamente los regímenes. Las salidas y el historial CPCV son independientes de las tablas walk-forward.
+La sección 8 del notebook 05 añade las comparaciones CPCV de los seis candidatos fijados. Su [protocolo específico](cpcv_regimen.md) conserva las quince particiones del calendario inicial del 05, la muestra común y los mismos parámetros. El resumen principal cubre todo el desarrollo utilizable; el adicional usa las mismas medias de probabilidad en 1950–1989 para alinear meses con walk-forward, sin nuevos ajustes. La comparación no es evidencia independiente ni acepta automáticamente los regímenes. Las salidas y el historial CPCV son independientes de las tablas walk-forward.
 
 ## Evaluación económica con las predicciones cronológicas
 
@@ -218,7 +218,7 @@ La sección 19–22 del notebook 14 usa las probabilidades M0–M3 ya publicadas
 
 ## Ampliación a random forest
 
-Las secciones 23–25 del 14 ajustan el [bosque de complejidad acotada](random_forest.md), manteniendo calendario y muestra. Las comparaciones RF_M1/RF_M2/RF_M3 distinguen la familia de modelo y las variables añadidas. Los controles de la logística no validan esta nueva familia; sus tablas e historial permanecen intactos y las comprobaciones del bosque se registran por separado.
+La sección 9 del 05 ajusta el [bosque de complejidad acotada](random_forest.md), manteniendo calendario y muestra. Las comparaciones RF_M1/RF_M2/RF_M3 distinguen la familia de modelo y las variables añadidas. Los controles de la logística no validan esta nueva familia; sus tablas e historial permanecen intactos y las comprobaciones del bosque se registran por separado.
 
 ## Referencia M0/M1 con 120 meses
 
@@ -227,7 +227,7 @@ Se reproducen M0 y M1 antes de evaluar candidatos con régimen. M0 usa la propor
 - **Walk-forward.** Las pruebas siguen siendo de 1950 a 1989. Cada modelo ajusta con pasado disponible, separa un mes de purga antes del año de prueba y conserva sus coeficientes durante ese año. El resumen reúne una predicción por señal probada.
 - **CPCV.** Se comprueba que las dos tablas del calendario de 120 meses del 05 son coherentes con la muestra preparada. Se usan las 15 parejas del calendario de agosto de 1937 a diciembre de 1989, con un mes de purga y seis de embargo. Los resúmenes promedian las cinco predicciones por señal y calculan una vez las métricas sobre todas las fechas y sobre 1950–1989. Al restringir fechas se conservan las mismas probabilidades CPCV y su información de entrenamiento. [Calendario CPCV](plan_validacion_temporal.md#11-calendario-con-120-meses-de-calentamiento)
 
-La sección inicial del notebook 14 se ejecuta de forma independiente y guarda ocho tablas `walk_forward_120_*` y `cpcv_120_*`. El registro `outputs/experiments/reference_120_trials.jsonl` identifica la configuración actualizada y registra ambos métodos dentro de un mismo intento por regla. Los reajustes anuales y las combinaciones CPCV forman parte de la validación de esa configuración. Las tablas originales identifican los experimentos previos. Las probabilidades y las cuentas simuladas de cada protocolo se interpretarán con su propia muestra y sus propios costes. Este bloque prepara la referencia predictiva de desarrollo para evaluar después los regímenes y la utilidad neta del filtro.
+La sección 4 del notebook 05 se ejecuta con la celda de inicio, las tablas del 03 y el calendario de 120 meses guardado. Publica ocho tablas `walk_forward_120_*` y `cpcv_120_*`. El registro `outputs/experiments/reference_120_trials.jsonl` identifica la configuración actualizada y registra ambos métodos dentro de un mismo intento por regla. Los reajustes anuales y las combinaciones CPCV forman parte de la validación de esa configuración. Las tablas originales identifican los experimentos previos. Las probabilidades y las cuentas simuladas de cada protocolo se interpretarán con su propia muestra y sus propios costes. Este bloque prepara la referencia predictiva de desarrollo para evaluar después los regímenes y la utilidad neta del filtro.
 
 ### Comprobación con los datos de desarrollo
 
@@ -244,7 +244,7 @@ Con 120 meses, M1 mejora a M0 en AUC y log-loss en estos cuatro resúmenes. Fren
 
 ## M2 con compuestos de régimen
 
-M2 conserva los dos predictores de M1, las etiquetas y la logística L2 con `C=1`. Añade todos los compuestos admitidos por el cribado en el entrenamiento de cada partición. Si ninguna familia resulta admisible, reutiliza exactamente la probabilidad de M1 para esa regla y partición. Las señales y etiquetas de prueba se verifican contra las de la referencia M1 con 120 meses antes de calcular métricas. [Formación de compuestos](hipotesis_y_cribado.md#cribado-y-compuestos-en-cada-entrenamiento)
+La sección 6 del notebook 05 compara M2 con la referencia de la sección 4 y los compuestos guardados en la sección 5. M2 conserva los dos predictores de M1, las etiquetas y la logística L2 con `C=1`. Añade todos los compuestos admitidos por el cribado en el entrenamiento de cada partición. Si ninguna familia resulta admisible, reutiliza exactamente la probabilidad de M1 para esa regla y partición. Las señales y etiquetas de prueba se verifican contra las de la referencia M1 con 120 meses antes de calcular métricas. [Formación de compuestos](hipotesis_y_cribado.md#cribado-y-compuestos-en-cada-entrenamiento)
 
 La comparación usa la diferencia de AUC y la reducción de log-loss. Se muestran las métricas agrupadas y los recuentos de mejora, empeoramiento, empate e imposibilidad de estimar AUC. La mayoría necesita 21 de los 40 años de walk-forward y 8 de las 15 combinaciones CPCV. En CPCV se promedian cinco probabilidades por señal y también se muestra el resultado restringido a 1950–1989. Esta media conserva el entrenamiento CPCV.
 

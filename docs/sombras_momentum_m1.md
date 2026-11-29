@@ -1,6 +1,6 @@
 # Sombras de la logística M1 en momentum
 
-El contraste comprueba si las dos entradas de M1 aportan información predictiva para momentum cuando están en sus fechas reales. Se fija tras revisar los resultados predictivos y económicos del desarrollo y antes de calcular estas sombras. Se usa la logística L2 con `C=1`, el etiquetado central y el CPCV de M1 ya calculado en las secciones 16–18. La evaluación desde 1990 queda pendiente de autorización expresa de Pol.
+El contraste comprueba si las dos entradas de M1 aportan información predictiva para momentum cuando están en sus fechas reales. Se fija tras revisar los resultados predictivos y económicos del desarrollo y antes de calcular estas sombras. Se usa la logística L2 con `C=1`, el etiquetado central y el CPCV de M1 guardado en la sección 8 del notebook 05. La evaluación desde 1990 queda pendiente de autorización expresa de Pol.
 
 ## Comparación fijada
 
