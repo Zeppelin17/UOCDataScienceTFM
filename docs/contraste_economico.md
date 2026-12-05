@@ -82,6 +82,25 @@ El control exploratorio invierte el 84,29 % del capital después de negociar en 
 
 Con la comisión central, el control obtuvo un 9,36 % anual neto y M1 un 10,95 %, con volatilidades anualizadas del 7,81 % y el 7,90 %. La rotación anual fue el 74,24 % del capital en el control, el 85,03 % en la regla original y el 199,90 % en M1. M1 mantuvo una ventaja descriptiva en los cuatro escenarios. Esto aporta evidencia a favor de la selección de meses dentro de la muestra de desarrollo. Las cuentas tienen patrones de exposición y negociación distintos. Se interpreta junto a la concentración de la brecha en 1987 y la incertidumbre de los contrastes directos de Sharpe.
 
+### Placebo de vetos aleatorios de momentum M1
+
+Protocolo fijado antes del cálculo, a raíz de la concentración observada en 1987 y de la sugerencia del tutor. La pregunta es si M1 selecciona meses mejor que un veto uniforme al azar con el mismo número de señales aceptadas. El análisis es exploratorio y usa los 480 meses de enero de 1950 a diciembre de 1989. La referencia es la cuenta M1 con 120 meses de historia mínima y umbral estricto de 0,5. Acepta 279 de las 331 señales originales y veta 52. Los 47 vetos corresponden al recorrido inicial de 36 meses.
+
+El notebook 06 simula 1.000 conjuntos de 52 vetos, con muestreo uniforme sin reemplazo dentro de cada conjunto. Recalcula cada cuenta con el simulador de desarrollo, las mismas fuentes, la comisión central y la liquidación en diciembre de 1989. La comparación emplea el Sharpe neto anualizado sobre el efectivo de los 480 meses. Se informa del percentil 95 de los placebos, de la proporción con Sharpe estrictamente inferior al de M1 y del recuento que lo iguala o supera. El percentil de M1 usa esa proporción estricta para que los empates queden en el extremo de igualar o superar.
+
+La segunda lectura fija los vetos de octubre y noviembre de 1987 y sortea otros 50 entre las 329 señales restantes. Vuelve a simular 1.000 cuentas. Los dos sorteos usan secuencias independientes derivadas de la semilla 42. Este escenario retrospectivo pregunta si M1 sigue destacando cuando todas las cuentas salen en esas dos fechas. Conserva los 480 meses y sus efectos en capital, costes y rotación. Un Sharpe alto en el placebo principal y ordinario al fijar 1987 señalaría que el episodio merece cautela al interpretar la ventaja, sin atribuirle causalmente toda la diferencia.
+
+Esta comprobación complementa el contraste de Sharpe frente a la regla original. Las réplicas son referencias de azar para el mismo candidato y no cuentan como nuevas configuraciones en el DSR o el PBO. La elección del filtro y el protocolo final permanecen fijados.
+
+Con un Sharpe neto anualizado de **0,7057**, M1 obtuvo los siguientes resultados.
+
+| Sorteo | Mediana | Percentil 95 | Réplicas con Sharpe igual o mayor que M1 | Porcentaje por debajo de M1 |
+|---|---:|---:|---:|---:|
+| 52 vetos al azar | 0,4594 | 0,5766 | 0 de 1.000 | 100,0 % |
+| Octubre y noviembre de 1987 y otros 50 vetos al azar | 0,5521 | 0,6616 | 8 de 1.000 | 99,2 % |
+
+En el primer sorteo, 22 de las 1.000 cuentas vetaron ambos meses de 1987. Fijarlos eleva la mediana de la distribución. M1 sigue destacando entre los sorteos que también evitaron el episodio. El recuento finito describe los sorteos realizados. La lectura se circunscribe al desarrollo y al comparador uniforme, con el mismo número de vetos y costes recalculados. El intervalo de la diferencia de Sharpe frente a momentum original sigue siendo la medida de incertidumbre de esa comparación.
+
 ## Inventario de variantes
 
 El inventario recoge los identificadores registrados por regla en el desarrollo y reúne sus intentos. Cada serie publicada se enlaza con el intento de predicción de la logística o con el lote del bosque. Las repeticiones con la misma variante, las comprobaciones CPCV de candidatos cronológicos, los años de reajuste y las sombras aportan resultados a sus respectivas pruebas sin aumentar el número de identificadores de candidatos. M0 y los comparadores fijos siguen en las cuentas como referencias.
