@@ -95,7 +95,7 @@ Se guardan cuatro tablas adicionales con JSON:
 
 Su informe identifica `reference_attempt` y `reference_variant`, además de su propia variante e intento. Comparte `outputs/experiments/walk_forward_trials.jsonl`; M2 cuenta como una nueva configuración por regla, no como ochenta. Se registran inicio, resultado o fallo, también cuando M2 empeora. La referencia debe estar actualizada antes del primer ajuste. Volver a publicar cualquiera de sus cinco tablas retira las cuatro salidas de M2. Las preparaciones de 01/03 retiran ambas familias; el 04, los calendarios del 05 y las secciones 1 y 2 del 06 las conservan. El historial permanece.
 
-El estado de M2 es `pending_matched_cpcv_regime_shadows_and_economic_evaluation`. La robustez CPCV equivalente, las sombras específicas, selección interna, interpretación y utilidad económica siguen pendientes. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
+El estado `pending_matched_cpcv_regime_shadows_and_economic_evaluation` corresponde al ajuste cronológico de M2. La comparación equivalente en CPCV se presenta en la sección 8 del 05 y las cuentas netas en la sección 3 del 06. Las ampliaciones M3 y retiradas individuales se documentan y ejecutan por separado en los apartados siguientes. Una mejora de AUC, por sí sola, no acepta el régimen.
 
 ## Ampliación M3: interacción mercado bajista y volatilidad
 

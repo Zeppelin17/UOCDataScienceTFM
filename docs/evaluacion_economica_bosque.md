@@ -1,6 +1,6 @@
 # Evaluación económica del bosque M1 en reversión
 
-El bosque M1 obtuvo el mayor AUC global en reversión entre los modelos comparados con M1. Este diagnóstico pregunta si usar ese filtro con la política ya fijada mejora la cuenta después de costes. El periodo de simulación va de enero de 1950 a diciembre de 1989, con 480 meses. La evaluación desde 1990 requiere autorización expresa de Pol después de actualizar la memoria y realizar las verificaciones que considere necesarias.
+El bosque M1 obtuvo el mayor AUC global en reversión entre los modelos comparados con M1. Este diagnóstico pregunta si usar ese filtro con la política ya fijada mejora la cuenta después de costes. El periodo de simulación va de enero de 1950 a diciembre de 1989, con 480 meses. La evaluación final de reversión compara la regla y sus controles fijos con el efectivo. [Evaluación final](protocolo_evaluacion_final.md#ejecución-y-resultado)
 
 Se reutilizan las probabilidades cronológicas guardadas de `RF_M1`. Una señal activa se ejecuta si `p > 0,5`, conservando su dirección larga o corta. Una probabilidad menor o igual lleva la cuenta a efectivo. Las señales sin operación y los meses con posición cero cuentan en la trayectoria. Si falta una probabilidad activa, el cálculo se detiene.
 

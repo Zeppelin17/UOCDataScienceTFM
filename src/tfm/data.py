@@ -47,7 +47,7 @@ from tfm.selection_returns import (RESULT_NAME as SELECTION_RETURNS, UPDATED_RET
 from tfm.overfitting import RESULT_NAMES as OVERFITTING_RESULTS
 from tfm.overfitting_update import UPDATED_RESULTS as AUDITED_OVERFITTING_RESULTS
 
-# Ventana fijada por el diseño del TFM; la evaluación posterior sigue deshabilitada.
+# Ventana de desarrollo. La evaluación final define su propio intervalo.
 START, END = "1927-01", "1989-12"
 
 

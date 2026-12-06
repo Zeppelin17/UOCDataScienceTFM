@@ -16,7 +16,9 @@ source .venv/bin/activate
 python -m pip install -e ".[dev,notebooks,models]"
 ```
 
-En PowerShell, activa el entorno con `.venv\Scripts\Activate.ps1`. El extra `models` incorpora scikit-learn y SciPy para el modelado e `interpret-core` para EBM. Si ya tenías el entorno de notebooks, actualiza el extra con `python -m pip install -e ".[models]"`. Los cuadernos 01–04 y las secciones de calendario del 05 se pueden ejecutar con el extra `notebooks`. `requirements-lock.txt` conserva las versiones verificadas del flujo base, pytest y modelado; las dependencias opcionales de notebooks se instalan por separado.
+En PowerShell, activa el entorno con `.venv\Scripts\Activate.ps1`. El extra `models` incorpora scikit-learn y SciPy para el modelado e `interpret-core` para EBM. Si ya tenías el entorno de notebooks, actualiza el extra con `python -m pip install -e ".[models]"`. Los cuadernos 01–04 y las secciones de calendario del 05 se pueden ejecutar con el extra `notebooks`.
+
+Para reproducir el entorno verificado, crea el entorno virtual con **Python 3.14** y ejecuta `python -m pip install -c requirements-lock.txt -e ".[dev,notebooks,models]"`. El fichero fija las versiones del flujo base, pytest y modelado verificadas en macOS. NumPy y SciPy requieren Python 3.12 como mínimo en las versiones fijadas. Las dependencias específicas de Jupyter se instalan con el extra `notebooks`.
 
 Abre los cuadernos con un editor compatible con Jupyter, selecciona el Python de `.venv`, reinicia el kernel y ejecuta las celdas en orden. Pueden ejecutarse desde la raíz del proyecto o desde `notebooks/`.
 

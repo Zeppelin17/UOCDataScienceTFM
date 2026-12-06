@@ -19,9 +19,9 @@ WARNINGS = [
 def build_price_signals(monthly: pd.DataFrame) -> pd.DataFrame:
     """Calcular con información hasta la decisión y señalar el mes posterior.
 
-    La entrada ya verificada puede contener historia previa; el coordinador
-    limita los meses objetivo al desarrollo. No se consulta D ni un resultado
-    futuro para obtener la señal.
+    La entrada verificada puede incluir historia previa. Cada coordinador
+    selecciona los meses objetivo de su recorrido. La señal se calcula con
+    precios hasta el mes de decisión.
     """
     if monthly.empty or not {"asset", "period", "price_monthly_mean"} <= set(monthly.columns):
         raise ValueError("Se requieren observaciones mensuales de Shiller con precios medios")
