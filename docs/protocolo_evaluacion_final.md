@@ -1,6 +1,6 @@
 # Protocolo de la evaluación final
 
-Protocolo fijado el 28 de noviembre de 2026 con la evidencia de desarrollo hasta diciembre de 1989. La ejecución desde enero de 1990 queda pendiente de autorización expresa de Pol.
+Protocolo fijado el 28 de noviembre de 2026 con la evidencia de desarrollo hasta diciembre de 1989. Pol autorizó la evaluación desde enero de 1990 el 6 de diciembre de 2026 y acordó empezar por la verificación del ensayo.
 
 ## Selección a partir del desarrollo
 
@@ -34,4 +34,6 @@ Antes de acordar la separación temporal se consultaron datos de SPY de 1993–2
 
 El notebook `evaluacion_final.ipynb` reproduce el procedimiento en el tramo enero de 1980–octubre de 1989. Parte de las tablas mensuales de desarrollo antes de la transformación causal y vuelve a calcular las señales de precio, los componentes, las etiquetas, los ajustes de M1 y las nueve cuentas. El contraste emparejado comprueba también el caso con un último bloque de menos de doce meses. Los resultados del ensayo sirven para verificar el código.
 
-La prueba temporal compara el recorrido largo con un recorte de todas sus entradas en octubre de 1984. Deben coincidir las variables transformadas, las etiquetas, las probabilidades y las decisiones hasta el corte, y las cuentas hasta el mes anterior a la liquidación. La ruta de ensayo solo admite fechas hasta diciembre de 1989. La preparación de fuentes y la habilitación del periodo reservado se harán al autorizar la ejecución.
+La prueba temporal compara el recorrido largo con un recorte de todas sus entradas en octubre de 1984. Deben coincidir las variables transformadas, las etiquetas, las probabilidades y las decisiones hasta el corte, y las cuentas hasta el mes anterior a la liquidación. La ruta de ensayo solo admite fechas hasta diciembre de 1989.
+
+El ensayo del 6 de diciembre de 2026 superó la prueba temporal. Se verificaron diez reajustes anuales con la purga de diciembre y 86 predicciones idénticas a las de la referencia de desarrollo en las mismas fechas. M1 aceptó 71 señales. Se comprobaron la continuidad del capital y los costes de negociación, préstamo y liquidación en las nueve cuentas de 118 meses. El contraste emparejado produjo intervalos estimables en las tres comparaciones y conservó los 118 meses. Las cifras del ensayo documentan la verificación del procedimiento.
