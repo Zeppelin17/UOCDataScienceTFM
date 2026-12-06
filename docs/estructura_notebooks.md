@@ -1,10 +1,10 @@
 # Estructura de notebooks para la entrega
 
-Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos de desarrollo 01–06 ya están consolidados. El ensayo del recorrido final está en `evaluacion_final.ipynb`.
+Decisión del 15 de noviembre de 2026. Esta es la estructura objetivo de la consolidación. Los cuadernos de desarrollo 01–06 ya están consolidados. El recorrido final y su ensayo están en `evaluacion_final.ipynb`.
 
 ## Siete preguntas, siete cuadernos
 
-Los cuadernos 01–06 corresponden al desarrollo. El ensayo de la evaluación final está disponible por separado.
+Los cuadernos 01–06 corresponden al desarrollo. El cuaderno de evaluación final presenta el periodo reservado y conserva el ensayo de desarrollo en su última sección.
 
 | Notebook previsto | Pregunta y contenido | Procedencia actual |
 |---|---|---|
@@ -14,7 +14,7 @@ Los cuadernos 01–06 corresponden al desarrollo. El ensayo de la evaluación fi
 | `04_analisis_exploratorio.ipynb` | ¿Qué asociaciones observamos durante el desarrollo? Regresiones HAC, BH al 10 %, terciles, subperiodos y sombras descriptivas. Resultados favorables y desfavorables. | Consolidado. Cribado del cuaderno 09 original. |
 | `05_modelado_y_validacion_temporal.ipynb` | ¿Qué predicen los candidatos fuera de su entrenamiento? Calendarios CPCV y walk-forward, purga, referencias, escalera de modelos, comparación M0–M3 y métricas predictivas. | Integra los calendarios y la logística de los cuadernos originales 10 y 11, y los bloques predictivos del 14. Incluye los protocolos inicial y de 120 meses, los diagnósticos anuales y la comparación de logística, bosque, boosting y EBM. |
 | `06_validacion_del_filtro.ipynb` | ¿Resiste la aportación del filtro las comprobaciones del desarrollo? Selección interna Clustered MDA, sombras del recorrido correspondiente, estabilidad, evaluación económica continua, comparadores, controles de sobreajuste e interpretación cuando proceda. | Consolidado. Integra los antiguos cuadernos 12 y 13 y las cuentas, sombras específicas y controles de sobreajuste del 14. |
-| `07_evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento congelado y comparación de referencias por subperiodos. | `evaluacion_final.ipynb` ensaya el procedimiento dentro del desarrollo. |
+| `evaluacion_final.ipynb` | ¿Se mantienen los resultados desde 1990? Evaluación con el procedimiento fijado y comparación de referencias por subperiodos. | Contraste principal, cuentas netas, métricas predictivas y ensayo. |
 
 El diagnóstico de Yahoo se integra como contraste de fuentes en el primer cuaderno; no se convierte en una segunda serie principal ni se empalma con Shiller. Su descarga seguirá siendo complementaria y no necesaria para entrenar el filtro.
 
@@ -40,7 +40,7 @@ El 05 establece y compara los candidatos predictivos. El 06 evalúa su selecció
 
 La evaluación económica del desarrollo queda en 06 porque la guía la exige para aceptar un régimen. SHAP se muestra como mapa de regímenes aceptados una vez comprobados los criterios correspondientes. Si no hay regímenes aceptados, se documenta ese resultado; no se fuerza un mapa favorable. Los controles DSR/PBO se calculan cuando existan las variantes y sus retornos necesarios, conservando sus supuestos y limitaciones.
 
-El 07 queda separado para ejecutar la evaluación desde 1990 una vez fijados variables, modelos, reglas de selección, umbrales y reentrenamiento. Mantendrá la política anual acordada y la fecha de corte predefinida de 2026. Se reportarán también 1990–2007 y 2008–corte. El reentrenamiento programado no autoriza a rediseñar el método a partir de esos resultados. La exposición previa a datos posteriores y las limitaciones de Shiller seguirán declaradas.
+El cuaderno final aplica las variables, modelos, reglas de selección, umbrales y reajustes anuales fijados antes de abrir el periodo desde 1990. Presenta el tramo completo y los subperiodos 1990–2007 y 2008–corte. El protocolo documenta la exposición previa a datos posteriores y las limitaciones de las medias mensuales de Shiller. [Protocolo de la evaluación final](protocolo_evaluacion_final.md)
 
 ## Cómo desarrollaremos a partir de ahora
 

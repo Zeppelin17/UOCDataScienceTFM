@@ -37,7 +37,7 @@ Las sombras de momentum M1 con 120 meses de la sección 6 contrastan la AUC de M
 
 La sección 10 del 06 reúne el cribado, la escalera M0–M3, las cuentas y el DSR/PBO. Exporta el registro y las series enlazadas en dos CSV a `outputs/entrega/`. Se ejecuta con las salidas guardadas de desarrollo.
 
-`evaluacion_final.ipynb` ensaya el procedimiento de la evaluación con las entradas de 01 → 03. El tramo de ensayo es 1980–1989. Verifica la purga y reproduce las variables, probabilidades y decisiones al acortar la muestra. [Protocolo de la evaluación](../docs/protocolo_evaluacion_final.md)
+`evaluacion_final.ipynb` presenta el contraste de Sharpe, las nueve cuentas netas y las métricas predictivas desde 1990. Usa las entradas de 01 → 03 y los originales archivados en `data/raw/evaluacion_final/`. Las celdas leen las tablas de `outputs/evaluacion_final/` cuando ya existe una evaluación publicada. El ensayo de 1980–1989 queda al final del cuaderno. [Protocolo de la evaluación](../docs/protocolo_evaluacion_final.md)
 
 El diagnóstico opcional del 01 compara precios medios y de cierre y revisa la cobertura de las doce industrias de French, Baa/Aaa de FRED y Yahoo `^GSPC`. Actívalo con `ejecutar_diagnostico = True` y ejecuta su sección. Sus resultados brutos son de precio y se guardan en `outputs/diagnosis/`.
 
@@ -45,7 +45,7 @@ El diagnóstico opcional del 01 compara precios medios y de cierre y revisa la c
 
 Los cuadernos 01 y 02 escriben tablas en `data/processed/`. Regenerar una entrada retira los resultados que dependían de ella; vuelve a ejecutar las simulaciones que necesites. El 03 publica características y etiquetas por separado. Repetir la preparación de Shiller retira ambas tablas. Si actualizas los originales de contexto, repite el 03. Cada bloque del 02 guarda su propia tabla y resumen de simulación. Los JSON son salidas descriptivas, no archivos de configuración.
 
-No se rellenan datos ausentes para forzar cobertura. El tramo desde 1990 queda excluido de estos cálculos. Las medias de Shiller no son precios de ejecución y su dividendo es una aproximación retrospectiva; estas limitaciones siguen vigentes en las simulaciones.
+La cobertura de datos determina los meses utilizables. Los cuadernos 01–06 trabajan hasta diciembre de 1989. Las simulaciones aproximan los retornos con medias mensuales de Shiller y dividendos reconstruidos retrospectivamente.
 
 Para reproducir, reinicia el kernel y ejecuta todas las celdas. Antes del commit, usa **Clear All Outputs** y guarda el notebook. No incluyas datasets ni resultados voluminosos en Git.
 

@@ -55,7 +55,7 @@ def _check_numbers(table: pd.DataFrame, *, positive: bool = False) -> None:
             raise ValueError(f"Importes inválidos o ausentes en {column}")
 
 
-def parse_industry_returns(content: bytes) -> pd.DataFrame:
+def parse_industry_returns(content: bytes, *, end: str = END, allow_earlier_end: bool = False) -> pd.DataFrame:
     """Solo el primer bloque mensual, ponderado por valor; porcentaje a decimal."""
     with ZipFile(BytesIO(content)) as archive:
         member = "12_Industry_Portfolios.csv"
@@ -73,8 +73,8 @@ def parse_industry_returns(content: bytes) -> pd.DataFrame:
         if len(token) != 6 or not token.isdigit():
             raise ValueError("Fecha incompatible en la tabla mensual de industrias")
         period = str(pd.Period(f"{token[:4]}-{token[4:]}", freq="M"))
-        if not "1926-07" <= period <= END:
-            continue  # No convertir importes de la prueba final.
+        if not "1926-07" <= period <= end:
+            continue
         if len(fields) != 13:
             raise ValueError("Faltan columnas en la tabla de industrias")
         values = [float(value) for value in fields[1:]]
@@ -82,11 +82,12 @@ def parse_industry_returns(content: bytes) -> pd.DataFrame:
             raise ValueError("Retornos industriales ausentes o incompatibles; no se han rellenado")
         records.append({"period": period, **{name: value / 100 for name, value in zip(INDUSTRIES, values)}})
     table = pd.DataFrame(records, columns=["period", *INDUSTRIES])
-    _check_months(table.period, start="1926-07", end=END)
+    _check_months(table.period, start="1926-07", end=None if allow_earlier_end else end)
     return table
 
 
-def parse_fred_yield(content: bytes, series: str) -> pd.DataFrame:
+def parse_fred_yield(content: bytes, series: str, *, start: str = "1919-01", end: str = END,
+                     allow_earlier_end: bool = False) -> pd.DataFrame:
     """Tipos anuales en porcentaje: NO son retornos mensuales y NO son RF."""
     if series not in ("BAA", "AAA"):
         raise ValueError("Este diagnóstico utiliza únicamente BAA y AAA")
@@ -99,10 +100,10 @@ def parse_fred_yield(content: bytes, series: str) -> pd.DataFrame:
         if date.day != 1:
             raise ValueError("Se esperaba una serie mensual de FRED")
         period = str(date.to_period("M"))
-        if "1919-01" <= period <= END:
+        if start <= period <= end:
             records.append({"period": period, "yield_percent": float(row[series])})
     table = pd.DataFrame(records, columns=["period", "yield_percent"])
-    _check_months(table.period, start="1919-01", end=END)
+    _check_months(table.period, start=start, end=None if allow_earlier_end else end)
     _check_numbers(table[["yield_percent"]])
     return table
 

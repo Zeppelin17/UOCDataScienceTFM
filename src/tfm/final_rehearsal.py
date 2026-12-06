@@ -50,19 +50,17 @@ def _annual_momentum(samples: pd.DataFrame, months: pd.PeriodIndex) -> tuple[pd.
     return pd.concat(predictions, ignore_index=True), pd.DataFrame(calendar)
 
 
-def evaluate_rehearsal(monthly: pd.DataFrame, features: pd.DataFrame, rf: pd.DataFrame, parameters: dict, *,
-                       start: str, end: str) -> dict[str, pd.DataFrame]:
-    months = _check_interval(start, end)
-    for values in (monthly.period, features.target_period, rf.period):
-        if not values.le(END).all():
-            raise ValueError("Las entradas del ensayo deben proceder únicamente del desarrollo.")
+def evaluate_walk_forward_m1(monthly: pd.DataFrame, features: pd.DataFrame, rf: pd.DataFrame,
+                             parameters: dict, months: pd.PeriodIndex) -> dict[str, pd.DataFrame]:
+    """Motor compartido por el ensayo y el periodo final fijado por sus coordinadores."""
+    start, end = str(months[0]), str(months[-1])
     monthly = monthly.loc[monthly.period.le(end)].reset_index(drop=True)
     features = features.loc[features.target_period.le(end)].reset_index(drop=True)
     rf = rf.loc[rf.period.between(START, end)].reset_index(drop=True)
     signals = build_price_signals(monthly)
     signals = signals.loc[signals.target_period.between(START, end)].reset_index(drop=True)
     components = build_return_components(monthly, rf, start=START, end=end)
-    labels = build_monthly_labels(components, signals, parameters).merge(
+    labels = build_monthly_labels(components, signals, parameters, end=end).merge(
         features, on=["asset", "target_period", "decision_period"], how="left", validate="many_to_one")
     labels["training_ready"] = labels.features_ready & labels.has_signal
     samples, _ = prepare_validation_samples(features, labels, min_history=REGIME_MIN_HISTORY, end=end)
@@ -70,7 +68,7 @@ def evaluate_rehearsal(monthly: pd.DataFrame, features: pd.DataFrame, rf: pd.Dat
     signals = signals.loc[signals.target_period.ge(start)].reset_index(drop=True)
     components = components.loc[components.period.ge(start)].reset_index(drop=True)
     decisions = build_economic_decisions(signals, predictions, rules=("momentum",), interval=(start, end),
-                                         model_probabilities={"M1": "probability_logistic"})
+                                         model_probabilities={"M1": "probability_logistic"}, end_limit=end)
     references = simulate_economic_references(monthly, signals, components, parameters)
     m1_signals = signals.assign(momentum_signal=decisions.filtered_signal.to_numpy())
     model = simulate_baselines(components, m1_signals, parameters, strategies=("momentum",))
@@ -79,15 +77,33 @@ def evaluate_rehearsal(monthly: pd.DataFrame, features: pd.DataFrame, rf: pd.Dat
             "decisions": decisions, "accounts": accounts}
 
 
-def _summarize_rehearsal(tables: dict, parameters: dict) -> dict[str, pd.DataFrame]:
+def evaluate_rehearsal(monthly: pd.DataFrame, features: pd.DataFrame, rf: pd.DataFrame, parameters: dict, *,
+                       start: str, end: str) -> dict[str, pd.DataFrame]:
+    months = _check_interval(start, end)
+    if any(not values.le(END).all() for values in (monthly.period, features.target_period, rf.period)):
+        raise ValueError("Las entradas del ensayo deben proceder únicamente del desarrollo.")
+    return evaluate_walk_forward_m1(monthly, features, rf, parameters, months)
+
+
+def summarize_m1_predictions(predictions: pd.DataFrame) -> dict:
+    _, _, log_loss, roc_auc_score = _sklearn()
+    probabilities = predictions.probability_logistic
+    labels = predictions.label
+    return {"signals": len(predictions), "positive": int(labels.sum()), "negative": int(len(labels) - labels.sum()),
+            "auc": roc_auc_score(labels, probabilities) if labels.nunique() == 2 else None,
+            "log_loss": log_loss(labels, probabilities, labels=[0, 1]) if len(labels) else None}
+
+
+def summarize_walk_forward_m1(tables: dict, parameters: dict, *, break_month: str) -> dict[str, pd.DataFrame]:
     accounts = tables["accounts"]
     summaries = []
-    for phase, selection in (("Completo", accounts), ("Primer tramo", accounts.loc[accounts.period.lt(REHEARSAL_BREAK)]),
-                             ("Segundo tramo", accounts.loc[accounts.period.ge(REHEARSAL_BREAK)])):
+    for phase, selection in (("Completo", accounts), ("Primer tramo", accounts.loc[accounts.period.lt(break_month)]),
+                             ("Segundo tramo", accounts.loc[accounts.period.ge(break_month)])):
         for name, rows in selection.groupby("strategy", sort=False):
             params = {**parameters, "initial_capital": float(rows.capital_start.iloc[0])}
             summary, = summarize_baselines(rows, params, strategies={name: ACCOUNT_LABELS[name]})
-            summaries.append({"segment": phase, **summary})
+            summaries.append({"segment": phase, "first_period": rows.period.iloc[0],
+                              "last_period": rows.period.iloc[-1], **summary})
     wide = accounts.pivot(index="period", columns="strategy", values="net_return")
     rf = accounts.loc[accounts.strategy.eq("cash")].set_index("period").rf_return
     metrics = pd.DataFrame(summaries)
@@ -103,13 +119,7 @@ def _summarize_rehearsal(tables: dict, parameters: dict) -> dict[str, pd.DataFra
                           "sharpe_reference": sharpe[name], "sharpe_difference": sharpe["momentum_m1"] - sharpe[name],
                           "ci_low": None, "ci_high": None, "p_value": None, "status": str(exc)}
         contrast.append({"reference": ACCOUNT_LABELS[name], **comparison})
-    _, _, log_loss, roc_auc_score = _sklearn()
-    predictions = tables["predictions"]
-    probabilities = predictions.probability_logistic
-    predictive = pd.DataFrame([{"signals": len(predictions), "auc": roc_auc_score(
-        predictions.label, probabilities) if predictions.label.nunique() == 2 else None,
-        "log_loss": log_loss(predictions.label, probabilities, labels=[0, 1]) if len(predictions) else None}])
-    return {"economics": metrics, "sharpe": pd.DataFrame(contrast), "predictive": predictive}
+    return {"economics": metrics, "sharpe": pd.DataFrame(contrast)}
 
 
 def run_final_rehearsal(root: Path) -> dict[str, pd.DataFrame]:
@@ -131,5 +141,7 @@ def run_final_rehearsal(root: Path) -> dict[str, pd.DataFrame]:
     shortened_prefix = shortened["accounts"].loc[lambda t: t.period.lt(PREFIX_CUTOFF)]
     pd.testing.assert_frame_equal(before_close.reset_index(drop=True), shortened_prefix.reset_index(drop=True),
                                   check_exact=True)
-    return {**tables, **_summarize_rehearsal(tables, args[3]),
+    predictive = summarize_m1_predictions(tables["predictions"])
+    return {**tables, **summarize_walk_forward_m1(tables, args[3], break_month=REHEARSAL_BREAK),
+            "predictive": pd.DataFrame([{name: predictive[name] for name in ("signals", "auc", "log_loss")}]),
             "prefix_check": pd.DataFrame([{"cutoff": PREFIX_CUTOFF, "status": "passed"}])}

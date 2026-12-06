@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from tfm.diagnostics import START, END
+from tfm.evaluation_period import FINAL_END
 from tfm.features import FEATURE_COLUMNS
 from tfm.simulation import simulate_baselines
 from tfm.sources.shiller import INSTRUMENT
@@ -75,8 +76,8 @@ def transform_feature_series(series: pd.Series, *, min_history: int = MIN_HISTOR
 def transform_features(features: pd.DataFrame, *, min_history: int = MIN_HISTORY,
                        end: str = END) -> tuple[pd.DataFrame, dict]:
     """Estadísticos de x anteriores a cada fila; nunca usar su valor actual ni y."""
-    if not START <= end <= END:
-        raise ValueError("El corte de transformación debe estar dentro del desarrollo.")
+    if not START <= end <= FINAL_END or str(pd.Period(end, freq="M")) != end:
+        raise ValueError("El corte de transformación está fuera del periodo fijado.")
     months = pd.period_range(START, end, freq="M")
     required = {"asset", "target_period", "decision_period", "price_source_period",
                 "context_source_period", *FEATURE_COLUMNS}

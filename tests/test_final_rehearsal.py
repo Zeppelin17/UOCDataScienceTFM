@@ -39,7 +39,7 @@ def test_notebook_rehearses_prefix_and_reports_a_partial_last_year(monkeypatch):
     book = json.loads((Path(__file__).parents[1] / "notebooks/evaluacion_final.ipynb").read_text())
     scope = {}
     for cell in book["cells"]:
-        if cell["cell_type"] == "code":
+        if cell["cell_type"] == "code" and "final-rehearsal" in cell["metadata"]["tags"]:
             assert cell["execution_count"] is None and not cell["outputs"]
             exec(compile("".join(cell["source"]), "evaluacion_final", "exec"), scope)
     result = scope["ensayo"]

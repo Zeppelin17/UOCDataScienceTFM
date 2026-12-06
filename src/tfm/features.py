@@ -43,13 +43,14 @@ def feature_dictionary() -> pd.DataFrame:
     ])
 
 
-def _monthly_values(table: pd.DataFrame, columns: list[str], name: str, *, positive=False) -> pd.DataFrame:
+def _monthly_values(table: pd.DataFrame, columns: list[str], name: str, *, end: str, positive=False) -> pd.DataFrame:
     if table.empty or not {"period", *columns} <= set(table):
         raise ValueError(f"Faltan columnas u observaciones en {name}")
     months = pd.PeriodIndex(table.period, freq="M")
     if (months.hasnans or table.period.tolist() != pd.period_range(months[0], months[-1], freq="M").astype(str).tolist()
-            or months[-1] > pd.Period(END, freq="M")):
-        raise ValueError(f"Meses ausentes, duplicados, desordenados o desde 1990 en {name}")
+            or months[-1] > pd.Period(end, freq="M")):
+        exclusion = "desde 1990" if end == END else "posteriores al corte"
+        raise ValueError(f"Meses ausentes, duplicados, desordenados o {exclusion} en {name}")
     values = table.loc[:, columns].copy()
     for column in columns:
         series = values[column]
@@ -62,24 +63,24 @@ def _monthly_values(table: pd.DataFrame, columns: list[str], name: str, *, posit
 
 
 def build_monthly_features(monthly: pd.DataFrame, industries: pd.DataFrame,
-                           baa: pd.DataFrame, aaa: pd.DataFrame) -> pd.DataFrame:
+                           baa: pd.DataFrame, aaa: pd.DataFrame, *, end: str = END) -> pd.DataFrame:
     """Fila objetivo t: precios hasta t-1; crédito/industrias hasta t-2.
 
     El mes extra es un supuesto de publicación, no una certificación point-in-time.
-    Se retienen los 756 meses; el calentamiento queda ausente y features_ready lo indica.
+    Se retiene el calendario solicitado y features_ready indica la disponibilidad.
     No se consultan dividendos, RF, posiciones ni resultados del mes objetivo.
     """
     if "asset" not in monthly or not monthly.asset.eq(INSTRUMENT).all():
         raise ValueError("Se requieren precios de SHILLER_SP_COMPOSITE")
-    prices = _monthly_values(monthly, ["price_monthly_mean"], "Shiller", positive=True).iloc[:, 0]
-    sectors = _monthly_values(industries, INDUSTRIES, "industrias")
+    prices = _monthly_values(monthly, ["price_monthly_mean"], "Shiller", end=end, positive=True).iloc[:, 0]
+    sectors = _monthly_values(industries, INDUSTRIES, "industrias", end=end)
     if sectors.le(-1).any().any():
         raise ValueError("Retornos industriales <= -100 % incompatibles con índices de riqueza")
-    baa_values = _monthly_values(baa, ["yield_percent"], "BAA").iloc[:, 0]
-    aaa_values = _monthly_values(aaa, ["yield_percent"], "AAA").iloc[:, 0]
+    baa_values = _monthly_values(baa, ["yield_percent"], "BAA", end=end).iloc[:, 0]
+    aaa_values = _monthly_values(aaa, ["yield_percent"], "AAA", end=end).iloc[:, 0]
     if not baa_values.index.equals(aaa_values.index):
         raise ValueError("BAA y AAA no cubren los mismos meses")
-    targets = pd.period_range(START, END, freq="M")
+    targets = pd.period_range(START, end, freq="M")
     decisions = targets - 1
     context_months = targets - 2
     # Los huecos iniciales de industrias son calentamiento; huecos interiores o finales son errores.

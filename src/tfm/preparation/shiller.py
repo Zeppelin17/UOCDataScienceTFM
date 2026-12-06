@@ -6,6 +6,7 @@ import math
 import pandas as pd
 import xlrd
 
+from tfm.evaluation_period import FINAL_END
 from tfm.sources.shiller import INSTRUMENT
 
 
@@ -48,8 +49,10 @@ def preparation_window(history_start: str) -> tuple[str, str, str]:
 
 
 
-def normalize_shiller(content: bytes, *, history_start: str) -> tuple[pd.DataFrame, dict]:
-    start, development_start, end = preparation_window(history_start)
+def normalize_shiller(content: bytes, *, history_start: str, end: str = "1989-12") -> tuple[pd.DataFrame, dict]:
+    start, development_start, development_end = preparation_window(history_start)
+    if not development_start <= end <= FINAL_END or str(pd.Period(end, freq="M")) != end:
+        raise ValueError("El corte de Shiller está fuera del periodo fijado.")
     try:
         book = xlrd.open_workbook(file_contents=content, on_demand=True)
     except xlrd.XLRDError as exc:
@@ -69,15 +72,17 @@ def normalize_shiller(content: bytes, *, history_start: str) -> tuple[pd.DataFra
             period = _month(value)
             original_periods.append(period)
             if not start <= period <= end:
-                continue  # No leer importes del bloque de evaluación ni otros campos.
+                continue  # Solo se leen importes de los meses solicitados.
             amounts = []
             for column in (1, 2):
                 cell = sheet.cell(i, column)
                 amounts.append(float(cell.value) if cell.ctype == xlrd.XL_CELL_NUMBER else float("nan"))
+            role = "history" if period < development_start else "development"
+            if period > development_end:
+                role = "evaluation"
             selected.append({"asset": INSTRUMENT, "period": period,
                              "price_monthly_mean": amounts[0], "dividend_annualized": amounts[1],
-                             "sample_role": "history" if period < development_start else "development",
-                             "source": "shiller"})
+                             "sample_role": role, "source": "shiller"})
     finally:
         book.release_resources()
     table = pd.DataFrame(selected, columns=COLUMNS).sort_values("period", kind="stable").reset_index(drop=True)
@@ -96,10 +101,13 @@ def normalize_shiller(content: bytes, *, history_start: str) -> tuple[pd.DataFra
         "first_period": None if table.empty else table.period.iloc[0],
         "last_period": None if table.empty else table.period.iloc[-1], "error_counts": counts,
         "missing_months": sorted(set(expected) - set(table.period)),
-        "interval": {"history_start": start, "development_start": development_start, "development_end": end},
+        "interval": {"history_start": start, "development_start": development_start,
+                     "development_end": min(end, development_end)},
         "original_date_coverage": {"first_period": min(original_periods) if original_periods else None,
                                    "last_period": max(original_periods) if original_periods else None},
         "excluded_original_rows": len(original_periods) - len(table),
         "selected_source_columns": ["Date", "P", "D"], "warnings": LIMITATIONS,
     }
+    if end > development_end:
+        report["interval"]["evaluation_end"] = end
     return table, report

@@ -23,7 +23,8 @@ def validate_rf(table: pd.DataFrame, *, start: str, end: str) -> None:
         raise ValueError("RF contiene valores ausentes o inválidos; no se rellenan ni sustituyen por cero")
 
 
-def normalize_french_rf(content: bytes, *, start: str, end: str) -> tuple[pd.DataFrame, dict]:
+def normalize_french_rf(content: bytes, *, start: str, end: str,
+                        allow_earlier_end: bool = False) -> tuple[pd.DataFrame, dict]:
     try:
         with ZipFile(BytesIO(content)) as archive:
             members = [info for info in archive.infolist()
@@ -50,7 +51,7 @@ def normalize_french_rf(content: bytes, *, start: str, end: str) -> tuple[pd.Dat
         started = True
         period = f"{month[:4]}-{month[4:]}"
         if not start <= period <= end:
-            continue  # No convertir importes anteriores ni posteriores al desarrollo.
+            continue
         if len(row) != 5:
             raise ValueError(f"Fila mensual de French incompatible: {period}")
         try:
@@ -61,10 +62,12 @@ def normalize_french_rf(content: bytes, *, start: str, end: str) -> tuple[pd.Dat
             raise ValueError(f"RF contiene un código de dato ausente en {period}")
         selected.append({"period": period, "rf_return": value / 100})
     table = pd.DataFrame(selected, columns=COLUMNS)
+    if allow_earlier_end and not table.empty:
+        end = table.period.iloc[-1]
     validate_rf(table, start=start, end=end)
     return table, {"status": "passed", "rows": len(table), "first_period": start, "last_period": end,
                    "selected_source_columns": ["date", "RF"], "source_unit": "monthly_percent",
                    "output_unit": "decimal_monthly_return",
                    "warnings": ["RF es la rentabilidad mensual del Treasury bill a un mes, no del S&P.",
                                 "El ZIP reconstruye la historia; no acredita versiones publicadas en cada fecha.",
-                                "Se excluyen los importes desde 1990 y los demás factores."]}
+                                "Se conserva solo RF en el intervalo solicitado."]}

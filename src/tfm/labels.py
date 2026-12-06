@@ -8,6 +8,7 @@ simulador: se incorporan dividendos, RF, préstamo y costes, sin copiar su códi
 import pandas as pd
 
 from tfm.diagnostics import START, END
+from tfm.evaluation_period import FINAL_END
 from tfm.simulation import simulate_baselines
 from tfm.sources.shiller import INSTRUMENT
 
@@ -17,7 +18,7 @@ SENSITIVITY_NAME = "no_transaction_cost_in_label"
 
 
 def build_monthly_labels(components: pd.DataFrame, signals: pd.DataFrame,
-                         parameters: dict) -> pd.DataFrame:
+                         parameters: dict, *, end: str = END) -> pd.DataFrame:
     """Conservar el calendario; efectivo sin operación recibe etiqueta ausente.
 
     y=1 si el retorno neto aislado supera RF en más de LABEL_TOLERANCE; y=0
@@ -25,9 +26,11 @@ def build_monthly_labels(components: pd.DataFrame, signals: pd.DataFrame,
     conservando dividendos y préstamo. No se utiliza la etiqueta para cambiar
     el umbral ni la convención de la evaluación económica futura.
     """
-    if ("period" not in components or components.empty
-            or not components.period.between(START, END).all()):
-        raise ValueError("El etiquetado se limita al desarrollo 1927–1989")
+    if (not START <= end <= FINAL_END or str(pd.Period(end, freq="M")) != end
+            or "period" not in components or components.empty
+            or not components.period.between(START, end).all()):
+        interval = "1927–1989" if end == END else f"{START} a {end}"
+        raise ValueError(f"El etiquetado se limita a {interval} dentro del periodo fijado")
     central = simulate_baselines(components, signals, parameters, reset_each_month=True)
     alternative = simulate_baselines(components, signals,
                                      {**parameters, "transaction_cost_rate": 0.0},

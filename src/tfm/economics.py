@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tfm.evaluation_period import FINAL_END
 from tfm.logistic import MODEL_PARAMETERS
 from tfm.regime_reference import REFERENCE_VARIANT, TEST_INTERVAL, WALK_FORWARD_RESULT_NAMES
 from tfm.screening import REGIME_MIN_HISTORY, RULES
@@ -39,14 +40,16 @@ ACCOUNT_LABELS = {"buy_and_hold": "Comprar y mantener", "cash": "Efectivo",
 
 def build_economic_decisions(signals: pd.DataFrame, predictions: pd.DataFrame, *, rules: tuple[str, ...] = RULES,
                              model_probabilities: dict[str, str] | None = None,
-                             interval: tuple[str, str] = (f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12")) -> pd.DataFrame:
+                             interval: tuple[str, str] = (f"{FIRST_TEST_YEAR}-01", f"{LAST_TEST_YEAR}-12"),
+                             end_limit: str = f"{LAST_TEST_YEAR}-12") -> pd.DataFrame:
     """Una fila por mes, regla y filtro; ausencia de pronóstico activo es error."""
     models = MODEL_PROBABILITIES if model_probabilities is None else model_probabilities
     if not rules or len(set(rules)) != len(rules) or not set(rules) <= set(RULES) or not models:
         raise ValueError("Se necesitan modelos de probabilidad y reglas de inversión válidas.")
     months = pd.period_range(*interval, freq="M")
-    if months.empty or months[0].month != 1 or months[-1].year > LAST_TEST_YEAR:
-        raise ValueError("Las decisiones requieren un intervalo de desarrollo que comience en enero.")
+    if (months.empty or months[0].month != 1 or str(months[-1]) > end_limit
+            or end_limit > FINAL_END):
+        raise ValueError("Las decisiones requieren un intervalo autorizado que comience en enero.")
     required = {"target_period", "decision_period", "momentum_signal", "reversal_signal"}
     if (not required <= set(signals) or signals.target_period.tolist() != months.astype(str).tolist()
             or signals.decision_period.tolist() != (months-1).astype(str).tolist()):
