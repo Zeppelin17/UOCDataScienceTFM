@@ -1,10 +1,10 @@
 # UOC Data Science TFM
 
-Estudio de aprendizaje automático como filtro de las señales de momentum y reversión. El desarrollo utiliza datos mensuales de **1927–1989**; la evaluación desde 1990 sigue pendiente y deshabilitada.
+Estudio de aprendizaje automático como filtro de las señales de momentum y reversión. El desarrollo utiliza datos mensuales de **1927–1989**. La evaluación final abarca de enero de 1990 a septiembre de 2026 con el protocolo fijado en desarrollo.
 
 El trabajo se ejecuta mediante **notebooks**, sin CLI ni archivos de configuración. Los cuadernos muestran las fuentes, los periodos y los supuestos; las funciones reutilizables están en `src/tfm`.
 
-La [estructura prevista para la entrega](docs/estructura_notebooks.md) agrupa el estudio en siete notebooks. Los cuadernos de desarrollo 01–06 ya están consolidados. La tabla recoge el recorrido disponible ahora.
+La estructura de entrega reúne seis cuadernos de desarrollo y uno de evaluación final. [Estructura de los cuadernos](docs/estructura_notebooks.md)
 
 ## Cómo empezar
 
@@ -28,6 +28,9 @@ Abre los cuadernos con un editor compatible con Jupyter, selecciona el Python de
 | [04 Análisis exploratorio](notebooks/04_analisis_exploratorio.ipynb) | Prepara diez variables y examina ocho de régimen mediante HAC, BH al 10 %, terciles, subperiodos y sombras | Haber ejecutado 01 → 03 |
 | [05 Modelado y validación temporal](notebooks/05_modelado_y_validacion_temporal.ipynb) | Prepara los calendarios y compara las logísticas, el bosque, boosting y EBM | Tablas de 01 y 03, cribado del 04 para los compuestos y extra `models` para el ajuste |
 | [06 Validación del filtro](notebooks/06_validacion_del_filtro.ipynb) | Evalúa las sombras, Clustered MDA, las cuentas y el sobreajuste del desarrollo | Tablas y registros de los cuadernos 01, 03, 04 y 05 según el bloque, y extra `models` |
+| [Evaluación final](notebooks/evaluacion_final.ipynb) | Presenta el contraste de Sharpe, las cuentas netas y las métricas predictivas desde 1990. Incluye el ensayo sobre datos de desarrollo | Resultados archivados de `outputs/evaluacion_final/` para consultar la ejecución |
+
+Para consultar la evaluación final, coloca sus siete tablas Parquet y el manifiesto `ejecucion.json` en `outputs/evaluacion_final/` y ejecuta las tres primeras secciones del cuaderno final. El cuaderno verifica las huellas SHA-256 de las tablas y muestra la ejecución guardada. Los originales de la evaluación se archivan en `data/raw/evaluacion_final/`, con su manifiesto `fuentes.json`. La reconstrucción requiere también los originales de industrias y crédito de `data/raw/diagnosis/` y las tablas de desarrollo identificadas en el manifiesto, con sus informes. Estas entradas y salidas se conservan fuera de Git. [Protocolo y alcance de la evaluación](docs/protocolo_evaluacion_final.md)
 
 Para reproducir las simulaciones, ejecuta 01 → 02. El diagnóstico está al final del 01 y se activa desde su propia sección. El 03 prepara las diez características candidatas y conserva los 756 meses, de los que 749 tienen todas las variables completas. También genera la etiqueta central y la alternativa sin negociación sobre las mismas filas. El 04 implementa el cribado descrito en [Hipótesis y protocolo](docs/hipotesis_y_cribado.md), con preparación causal y una muestra común tras su calentamiento. Es descriptivo: no selecciona automáticamente variables ni estima habilidad fuera de muestra.
 
